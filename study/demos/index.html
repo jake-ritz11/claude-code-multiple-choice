@@ -205,6 +205,17 @@ main{padding:0 0 80px}
 .iphd .cb{width:42px;height:42px;border-radius:50%;background:var(--iphb);display:grid;place-items:center;flex:none;font-size:18px}
 .iphd .tt{flex:1;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .iphd .ring{width:42px;height:42px;border-radius:50%;background:var(--iphb);display:grid;place-items:center;font-size:11px;flex:none;box-shadow:inset 0 0 0 4px var(--iphr)}
+.ipwork{display:flex;align-items:center;gap:12px;padding:6px 2px;font-size:15px;color:var(--iptx2)}
+.ipdots{position:relative;width:16px;height:14px;flex:none}
+.ipdots i{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--ipwaittx);animation:ipdot 1.2s infinite ease-in-out}
+.ipdots i:nth-child(1){left:0;top:5px}.ipdots i:nth-child(2){left:6px;top:9px;animation-delay:.2s}.ipdots i:nth-child(3){left:11px;top:2px;animation-delay:.4s}
+@keyframes ipdot{0%,100%{opacity:.35}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.ipdots i{animation:none}}
+.iprun{margin:6px 8px 0;background:var(--ipcomp);border:1px solid var(--ipcompb);border-radius:30px;padding:6px;display:flex;align-items:center;gap:8px}
+.iprun .ph{flex:1;font-size:17px;color:var(--ipph);padding:0 4px}
+.iprun .c{width:40px;height:40px;border-radius:50%;background:var(--ipctl);display:grid;place-items:center;flex:none;font-size:22px}
+.iprun .c svg{width:18px;height:18px;stroke:var(--iptx);fill:none;stroke-width:2;stroke-linecap:round}
+.iprun .sq{width:14px;height:14px;background:var(--iptx);border-radius:3px}
 .ipwait{display:flex;align-items:center;gap:10px;padding:4px 18px 10px;font-size:15px;color:var(--iptx)}
 .ipwait i{width:13px;height:13px;border-radius:50%;background:var(--ipdot);box-shadow:0 0 0 2px var(--ipbg),0 0 0 3.5px var(--ipdot);margin:0 4px}
 .ipwait b{color:var(--ipwaittx);font-weight:400}
@@ -507,6 +518,8 @@ const PI={
 };
 const ipnav=()=>`<div class="ipnav"><span>${PI.chat}</span><span>${PI.stack}</span><span class="on">${PI.code}</span><span>${PI.wins}</span></div>`;
 const iphead=S=>`<div class="ipsb"><span>23:35</span><span>61%</span></div><div class="iphd"><span class="cb">‹</span><span class="tt">${esc(S.user)}</span><span class="ring">9</span><span class="cb">···</span></div>`;
+const ipwork='<div class="ipwork"><span class="ipdots"><i></i><i></i><i></i></span><span>1m · thinking… · 1 running task ›</span></div>';
+const iprun=()=>`<div class="iprun"><span class="c">+</span><span class="ph">Queue a message</span><span class="c">${PI.mic}</span><span class="c"><span class="sq"></span></span></div>`;
 const ipwait='<div class="ipwait"><i></i><span><b>Waiting for you</b> · 1 running task ›</span></div>';
 const ipcomp=q=>`<div class="ipcomp">${q?'<div class="ipban">Claude is waiting for your answer.<button data-show>Show</button></div>':''}<div class="ipph">${q?esc(q.q.replace(/`/g,'')):'Reply…'}</div><div class="iprowc"><span class="c">+</span><span class="mdl">Opus 5.5 <span>Medium</span></span><span style="flex:1"></span><span class="c">${PI.mic}</span><span class="c"><span class="sq"></span></span></div></div>`;
 
@@ -534,7 +547,7 @@ function ipcard(S,today){
 function ipscreen(S,today){
  const q=S.qs[st.i];
  const ctx=`<div class="ipuser">${esc(S.user)}</div>${S.ctx}`;
- if(st.sent)return `<div class="ip"><div class="ips">${iphead(S)}<div class="ipchat">${ctx}<div class="ipuser">${st.sent}</div></div>${ipcomp(null)}${ipnav()}</div></div>`;
+ if(st.sent)return `<div class="ip"><div class="ips">${iphead(S)}<div class="ipchat">${ctx}<div class="ipuser">${st.sent}</div>${ipwork}</div>${iprun()}${ipnav()}</div></div>`;
  if(today){
   // Today: the card docks where the composer is and covers the chat; × folds it into the composer.
   if(st.collapsed)return `<div class="ip"><div class="ips">${iphead(S)}<div class="ipchat">${ctx}${ipwait}</div>${ipcomp(q)}${ipnav()}</div></div>`;
