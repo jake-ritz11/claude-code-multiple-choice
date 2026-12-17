@@ -206,8 +206,8 @@ main{padding:0 0 80px}
 .ipchat .dim{color:var(--iptx3);font-size:14px}
 .ipchat code{font:13px ui-monospace,monospace;background:var(--ipcode);padding:1px 5px;border-radius:5px}
 .ipuser{background:var(--ipuser);border-radius:22px;padding:12px 16px;margin:0 0 14px auto;max-width:80%;width:fit-content}
-.ipcard{background:var(--ipcard);border:1px solid var(--ipcardb);border-radius:24px;padding:14px 16px 14px;color:var(--iptx)}
-.ipdock{margin:0 8px}
+.ipcard{display:flex;flex-direction:column;min-height:0;max-height:100%;background:var(--ipcard);border:1px solid var(--ipcardb);border-radius:24px;padding:14px 16px 14px;color:var(--iptx)}
+.ipdock{margin:0 8px;min-height:0;display:flex;flex-direction:column}
 .iptop{display:flex;align-items:center;gap:10px;min-height:42px}
 .ippg{display:flex;align-items:center;gap:12px;font-size:16px;color:var(--iptx2)}
 .ippg button{background:none;border:0;color:var(--iptx);font-size:20px;line-height:1;padding:0;cursor:pointer}
@@ -217,8 +217,11 @@ main{padding:0 0 80px}
 .iptop .ipq{margin:0;flex:1}
 .ipq code{font:15px ui-monospace,monospace;background:var(--ipcode);padding:0 5px;border-radius:5px}
 .iprow{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--ipdiv);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-top:0;color:inherit;text-align:left;font:inherit}
-.iprow.f{background:var(--ipfocus);margin:0 -10px;padding:12px 10px;width:calc(100% + 20px);border-radius:12px;border-bottom-color:transparent}
-.iprow.s{background:var(--ipsel);margin:0 -10px;padding:12px 10px;width:calc(100% + 20px);border-radius:12px}
+.iprow .ipt{flex:1}
+.ipck{flex:none;align-self:center;width:26px;height:26px}
+.ipck svg{width:100%;height:100%;fill:none;stroke:var(--check);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ipbody{min-height:0;overflow:auto;overscroll-behavior:contain}
+.ipbody.scrolled{-webkit-mask-image:linear-gradient(transparent,#000 28px);mask-image:linear-gradient(transparent,#000 28px)}
 .iprd{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--iprd);margin-top:6px;display:grid;place-items:center}
 .iprd.on{background:#257de0;border-color:#257de0}
 .iprd.on::after{content:"";width:11px;height:6px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
@@ -502,12 +505,12 @@ const ipcomp=q=>`<div class="ipcomp">${q?'<div class="ipban">Claude is waiting f
 function ipcard(S,today){
  const qs=S.qs,q=qs[st.i],n=qs.length,a=st.ans[st.i],last=st.i===n-1;
  const pv=!today&&hasPv(q);
- const focusO=q.opts[st.focus]||q.opts[0];
+ if(!q.multi&&typeof a==='number')st.focus=a;
  const rows=q.opts.map((o,i)=>{
   const on=q.multi?(a||[]).includes(i):a===i;
   const inl=pv&&(lay==='cards'||(lay==='expand'&&i===st.focus))?`<div class="box" style="padding:10px">${lay==='cards'?preview(o,q,true):stack(q,i)}</div>`:'';
-  const cls=!q.multi&&on?' s':(!today&&pv&&i===st.focus&&lay!=='cards'?' f':'');
-  return `<button class="iprow${cls}" data-i="${i}">${q.multi?`<span class="iprd${on?' on':''}"></span>`:''}<span class="ipt"><span class="ipl">${esc(o.l)}${o.rec?(today?'':' <span class="pill">Recommended</span>'):''}${today&&o.rec?' (Recommended)':''}</span><span class="ipd">${esc(o.d)}</span>${today?'':chip(o,q)}${inl}</span></button>`;
+  const ck=!q.multi&&on?'<span class="ipck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>':'';
+  return `<button class="iprow" data-i="${i}" role="${q.multi?'checkbox':'radio'}" aria-checked="${on}">${q.multi?`<span class="iprd${on?' on':''}"></span>`:''}<span class="ipt"><span class="ipl">${esc(o.l)}${o.rec?(today?'':' <span class="pill">Recommended</span>'):''}${today&&o.rec?' (Recommended)':''}</span><span class="ipd">${esc(o.d)}</span>${today?'':chip(o,q)}${inl}</span>${ck}</button>`;
  }).join('');
  let above='';
  if(pv&&lay==='split')above=`<div class="box">${stack(q,st.focus)}</div>`;
@@ -517,8 +520,8 @@ function ipcard(S,today){
  const answered=q.multi?(a&&a.length):a!==undefined;
  const lab=n===1||last?'Submit':'Next';
  const title=`<div class="ipq">${md(today?q.q.replace(/`/g,''):q.q)}</div>`;
- const top=n>1?`<div class="iptop"><span class="ippg"><button data-prev ${st.i?'':'disabled'}>‹</button>${st.i+1} of ${n}<button data-nextq ${last?'disabled':''}>›</button></span><button class="ipx" data-x>×</button></div>${title}`:`<div class="iptop">${title.replace('ipq','ipq')}<button class="ipx" data-x>×</button></div>`;
- return `<div class="ipcard" id="ipcard">${top}${above}<div>${rows}</div>${ans}<div class="ipbtns"><button class="ipskip" data-skip>Skip</button><button class="ipgo" data-go ${answered?'':'disabled'}>${lab}</button></div></div>`;
+ const top=n>1?`<div class="iptop"><span class="ippg"><button data-prev ${st.i?'':'disabled'} aria-label="Previous question">‹</button>${st.i+1} of ${n}<button data-nextq ${last?'disabled':''} aria-label="Next question">›</button></span><button class="ipx" data-x aria-label="Close">×</button></div>`:`<div class="iptop">${title}<button class="ipx" data-x aria-label="Close">×</button></div>`;
+ return `<div class="ipcard" id="ipcard">${top}<div class="ipbody">${n>1?title:''}${above}<div role="${q.multi?'group':'radiogroup'}">${rows}</div>${ans}</div><div class="ipbtns"><button class="ipskip" data-skip>Skip</button><button class="ipgo" data-go ${answered?'':'disabled'}>${lab}</button></div></div>`;
 }
 function ipscreen(S,today){
  const q=S.qs[st.i];
@@ -537,16 +540,16 @@ function ipwire(root,S,today,redraw){
  const qs=S.qs,q=qs[st.i],n=qs.length;
  const go=i=>{st.i=Math.max(0,Math.min(n-1,i));st.focus=0;redraw()};
  const send=()=>{st.sent=summary(S);redraw()};
+ const body=root.querySelector('#ipcard .ipbody');if(body)body.onscroll=()=>body.classList.toggle('scrolled',body.scrollTop>0);
  root.querySelectorAll('#ipcard .iprow[data-i], #ipcard figure[data-i]').forEach(b=>{
   const i=+b.dataset.i;
   b.onclick=()=>{
-   if(!today&&hasPv(q)&&!q.multi&&st.focus!==i&&lay!=='cards'){st.focus=i;redraw();return}
    if(q.multi){const s2=new Set(st.ans[st.i]||[]);s2.has(i)?s2.delete(i):s2.add(i);st.ans[st.i]=[...s2];st.focus=i;redraw();return}
-   st.ans[st.i]=i;st.focus=i;redraw();if(st.i<n-1)setTimeout(()=>go(st.i+1),380);
+   st.ans[st.i]=i;st.focus=i;redraw();
   };
  });
  const inp=root.querySelector('#ipcard .ipans input');
- if(inp)inp.oninput=()=>{const v=inp.value;if(q.multi){const a2=(st.ans[st.i]||[]).filter(x=>typeof x!=='string');if(v)a2.push(v);st.ans[st.i]=a2}else{if(v)st.ans[st.i]=v;else delete st.ans[st.i]}const g=root.querySelector('[data-go]');g.disabled=q.multi?!(st.ans[st.i]||[]).length:st.ans[st.i]===undefined};
+ if(inp)inp.oninput=()=>{const v=inp.value;if(q.multi){const a2=(st.ans[st.i]||[]).filter(x=>typeof x!=='string');if(v)a2.push(v);st.ans[st.i]=a2;root.querySelector('#ipcard .ipans .iprd').classList.toggle('on',!!v)}else{if(v){st.ans[st.i]=v;root.querySelectorAll('#ipcard .ipck').forEach(e=>e.remove());root.querySelectorAll('#ipcard .iprow').forEach(e=>e.setAttribute('aria-checked','false'))}else delete st.ans[st.i]}const g=root.querySelector('[data-go]');g.disabled=q.multi?!(st.ans[st.i]||[]).length:st.ans[st.i]===undefined};
  const on=(s,f)=>{const b=root.querySelector(s);if(b)b.onclick=f};
  on('#ipcard [data-prev]',()=>go(st.i-1));on('#ipcard [data-nextq]',()=>go(st.i+1));
  on('#ipcard [data-skip]',()=>{if(st.i<n-1)go(st.i+1);else send()});
