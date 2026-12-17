@@ -490,7 +490,8 @@ document.querySelectorAll('[data-fs]').forEach(b=>{b.innerHTML=FSI.on;b.onclick=
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.documentElement.classList.contains('fs'))fsSet(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('fs')&&!document.fullscreenElement)fsSet(false)});
 addEventListener('resize',fit);
-const EMB=new URLSearchParams(location.search);const EMBED=EMB.get('embed');const EQ=Math.max(0,parseInt(EMB.get('q')||'0',10)||0);
+const EMB=new URLSearchParams(location.search);const EMBED=EMB.get('embed');// side=b frames the redesign instead of today's card.
+const EB=EMB.get('side')==='b';const EQ=Math.max(0,parseInt(EMB.get('q')||'0',10)||0);
 if(EMBED)document.documentElement.classList.add('embed');
 const embedHeight=()=>{const h=Math.ceil($('#todaystage').getBoundingClientRect().height);if(h)parent.postMessage({qcHeight:h},'*')};
 const fresh=()=>({i:EMBED?EQ:0,focus:0,ans:{},other:false});
@@ -763,10 +764,10 @@ let tset='design';
 function drawToday(){
  const S=SETS[tset],saved=grab($('#todaystage')),key=[tset,st.i,!!st.sent,!!st.collapsed].join('|');
  const after=st.sent?`<div class="user">${st.sent}</div>`:need+cardHTML(S,false,true);
- if(EMBED==='card'){$('#todaystage').innerHTML=`<div class="cardonly">${st.sent?`<div class="user">${st.sent}</div>`:cardHTML(S,false,true)}</div>`;
+ if(EMBED==='card'){$('#todaystage').innerHTML=`<div class="cardonly">${st.sent?`<div class="user">${st.sent}</div>`:cardHTML(S,false,!EB)}</div>`;
   if(!st.sent)wire($('#todaystage .cardonly'),S,false,drawToday);settle($('#todaystage'),key,saved);fit();embedHeight();return}
- if(EMBED){$('#todaystage').innerHTML=EMBED==='phone'?`<div id="todayphone">${ipscreen(S,true)}</div>`:`<div class="win"><div class="transcript"><div class="user">${esc(S.user)}</div>${S.ctx}${after}</div>${composer()}</div>`;
-  if(!st.sent){if(EMBED==='phone')ipwire($('#todayphone'),S,true,drawToday);else wire($('#todaystage .win'),S,false,drawToday)}
+ if(EMBED){$('#todaystage').innerHTML=EMBED==='phone'?`<div id="todayphone">${ipscreen(S,!EB)}</div>`:`<div class="win"><div class="transcript"><div class="user">${esc(S.user)}</div>${S.ctx}${after}</div>${composer()}</div>`;
+  if(!st.sent){if(EMBED==='phone')ipwire($('#todayphone'),S,!EB,drawToday);else wire($('#todaystage .win'),S,false,drawToday)}
   settle($('#todaystage'),key,saved);fit();embedHeight();return}
  $('#todaystage').innerHTML=`<p class="fitnote">Desktop view, scaled to fit this screen. Open the page on a computer to use it.</p><div class="win" style="height:868px"><div class="transcript"><div class="user">${esc(S.user)}</div>${S.ctx}${after}</div>${composer()}</div><div id="todayphone" style="display:contents">${ipscreen(S,true)}</div>`;
  if(!st.sent){wire($('#todaystage .win'),S,false,drawToday);ipwire($('#todayphone'),S,true,drawToday)}
