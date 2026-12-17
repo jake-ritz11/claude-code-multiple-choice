@@ -406,9 +406,9 @@ const SETS={
     {l:'Keep orange',d:'The current accent',c:ACCENT_NOW}]},
    {kind:'layout',q:'How should the project grid lay out on desktop?',opts:[
     {l:'Three columns',d:'Equal cards, most projects above the fold',rec:1,g:'3'},
-    {l:'Two large',d:'Bigger images, fewer per row',g:'2'},
     {l:'List',d:'Thumbnail left, text right',g:'list'},
-    {l:'Featured + grid',d:'One wide hero card, then three columns',g:'hero'}]},
+    {l:'Featured + grid',d:'One wide hero card, then three columns',g:'hero'},
+    {l:'Keep current',d:'Two large cards per row',g:'2',same:1}]},
    {kind:'copy',q:'What should the contact form say when sending fails?',opts:[
     {l:'Plain + next step',d:'Says what happened and what to do',rec:1,s:'Couldn\'t send. Check your connection and try again.'},
     {l:'Reassuring',d:'Promises a retry',s:'Not sent yet. We\'ll try again in a moment.'},
@@ -514,7 +514,7 @@ function preview(o,q,small){
  case 'visual':return `<div class="mot a-${o.k}${small?' sm':''}">${logo()}${o.k==='none'?'<span class="tag">no motion</span>':''}</div>`;
  case 'colour':{const site=(c,lab)=>`<div><div class="k" style="margin-bottom:4px">${lab}</div><div class="site"><b>Recent work</b><span class="sbtn" style="background:${c}">View project</span><a style="color:${c}">Read the case study →</a><span style="color:#73726c">${contrast(c)}:1 on white</span></div></div>`;
   return small?site(o.c,o.l):`<div class="pair">${site(ACCENT_NOW,'Now')}${site(o.c,o.c===ACCENT_NOW?'Unchanged':'This option')}</div>`}
- case 'layout':return small?grid(o.g):`<div class="pair"><div><div class="k" style="margin-bottom:4px">Now</div>${grid('2')}</div><div><div class="k" style="margin-bottom:4px">This option</div>${grid(o.g)}</div></div>`;
+ case 'layout':return small?grid(o.g):`<div class="pair"><div><div class="k" style="margin-bottom:4px">Now</div>${grid('2')}</div><div><div class="k" style="margin-bottom:4px">${o.same?'Unchanged':'This option'}</div>${grid(o.g)}</div></div>`;
  case 'copy':{const t=`<div class="toastm">${esc(o.s)}</div>`;return small?t:`${t}<div><div class="k">Change from "${esc(COPY_NOW)}"</div><div class="wd">${o.s===COPY_NOW?'No change':words(COPY_NOW,o.s)}</div></div>`}
  case 'pages':{const sel=st.ans[st.i]||[];const all=q.opts.map(x=>x.p);const show=new Set([...sel.map(j=>q.opts[j].p),o.p]);
   return `<div class="k">Gets the new header</div><div class="map">${all.map(p=>`<div class="${show.has(p)?'on':''}">/${p==='home'?'':p}</div>`).join('')}</div><div style="font-size:12.5px;color:var(--tx2)">${show.size} of ${all.length} pages${sel.includes(q.opts.indexOf(o))?'':' if you add '+esc(o.l)}</div>`}
