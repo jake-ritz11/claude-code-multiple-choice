@@ -56,7 +56,7 @@ const legendRow = (s) => `<div class="row" style="flex-wrap:wrap;gap:10px">${s.m
 // A small word diff: removed words struck, new words highlighted.
 const wdiff = (a, b) => { const A = a.split(' '), B = b.split(' '), keep = new Set(A.filter((x) => B.includes(x))); return A.filter((x) => !keep.has(x)).map((x) => `<s style="color:#b3261e">${esc(x)}</s>`).join(' ') + ' ' + B.map((x) => (keep.has(x) ? esc(x) : `<b style="background:#e6f4ea;color:#1e7a3c;font-weight:500;border-radius:3px;padding:0 2px">${esc(x)}</b>`)).join(' '); };
 
-// Contrast of two hex colours, WCAG formula.
+// Contrast of two hex colors, WCAG formula.
 const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return ((x + 0.05) / (y + 0.05)).toFixed(1); };
 
@@ -96,8 +96,8 @@ const charts = {
       { l: 'Label the lines', d: 'Names sit at the end of each line', rec: 1, h: legendChart('direct'), t: 'legend: false, labels: "end"' },
       { l: 'Legend on top', d: 'A row of keys above the chart', h: legendChart('top'), t: 'legend: "top"' },
       { l: 'Keep it on the right', d: 'A column of keys beside the chart', same: 1, h: legendChart('right'), t: 'legend: "right"' }] },
-    { kind: 'mock', kn: 'Palette → applied to the chart', why: 'Each palette on the real chart, with a note on who can tell the lines apart.', q: 'Which colours for the three series?', opts: [
-      { l: 'Distinct hues', d: 'Blue, orange and green', rec: 1, h: palChart([P.a, P.b, P.c], 'Tells apart for the common colour blindnesses'), t: '#2f5bea, #d97757, #1f7a4d' },
+    { kind: 'mock', kn: 'Palette → applied to the chart', why: 'Each palette on the real chart, with a note on who can tell the lines apart.', q: 'Which colors for the three series?', opts: [
+      { l: 'Distinct hues', d: 'Blue, orange and green', rec: 1, h: palChart([P.a, P.b, P.c], 'Tells apart for the common color blindnesses'), t: '#2f5bea, #d97757, #1f7a4d' },
       { l: 'Shades of blue', d: 'One hue, three steps', h: palChart(['#1b3a99', '#2f5bea', '#9db3f5'], 'Calm, but the middle and light lines are close'), t: '#1b3a99, #2f5bea, #9db3f5' },
       { l: 'Brand and greys', d: 'Web stands out, the rest step back', h: palChart([P.b, '#55534e', '#aaa79e'], 'Draws the eye to one series'), t: '#d97757, #55534e, #aaa79e' },
       { l: 'Keep current', d: 'Red, green and yellow', same: 1, h: palChart(['#e53935', '#43a047', '#f2c200'], 'Red and green look alike to about 1 in 12 men'), t: '#e53935, #43a047, #f2c200' }] },
@@ -320,13 +320,13 @@ const motion = {
   ],
 };
 
-/* ---------- Colour ---------- */
+/* ---------- Color ---------- */
 const dark = (bg, tx, surface) => vx(`<div style="background:${bg};border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:6px"><b style="color:${tx};font-size:13px">Recent work</b><span style="color:${tx};opacity:.75">A design study of the question card.</span><div style="background:${surface};border-radius:5px;padding:7px;display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:3px;background:${tx};opacity:.35;width:70%"></div><div style="height:5px;border-radius:3px;background:${tx};opacity:.2;width:90%"></div></div></div><span class="s">${bg} · text ${ratio(tx, bg)}:1</span>`);
 const textOn = (tx) => vx(`<div style="background:#262624;border-radius:6px;padding:10px;color:${tx};font-size:12.5px;line-height:1.5">${TXT}</div><span class="s">${tx} on #262624 · ${ratio(tx, '#262624')}:1${Number(ratio(tx, '#262624')) < 4.5 ? ' · below the 4.5:1 minimum for body text' : ''}</span>`);
 const status = (cs) => vx(`<div style="display:flex;flex-direction:column;gap:5px">${[['Deployed', cs[0]], ['Build slow', cs[1]], ['Failed', cs[2]]].map(([l, c]) => `<div class="row" style="gap:7px;background:${c[1]};color:${c[0]};border-radius:5px;padding:5px 8px;font-weight:600"><i style="width:7px;height:7px;border-radius:50%;background:${c[0]}"></i>${l}</div>`).join('')}</div>`);
 const hero = (bg) => vx(`<div style="background:${bg};border-radius:6px;padding:16px 12px;display:flex;flex-direction:column;gap:6px"><b style="font-size:15px;letter-spacing:-.02em">Make the card show the change</b><span class="btn" style="align-self:flex-start">See the demos</span></div>`);
-const colour = {
-  label: 'Colour',
+const color = {
+  label: 'Color',
   user: 'Make a dark mode for the site.',
   ctx: ctx(['styles/theme.css', 'components/Status.tsx']),
   qs: [
@@ -334,14 +334,14 @@ const colour = {
       { l: 'Warm grey', d: 'Soft, matches the cream light theme', rec: 1, h: dark('#262624', '#f0eee6', '#30302e'), t: '--bg: #262624' },
       { l: 'True black', d: 'Deepest contrast, harsh with white text', h: dark('#000000', '#ffffff', '#141414'), t: '--bg: #000000' },
       { l: 'Blue grey', d: 'Cool, a common default', h: dark('#1b2130', '#e6eaf2', '#252c3d'), t: '--bg: #1b2130' }] },
-    { kind: 'mock', kn: 'Text colour → with its contrast', why: 'A paragraph in each colour, with its contrast ratio.', q: 'Which colour for body text on dark?', opts: [
+    { kind: 'mock', kn: 'Text color → with its contrast', why: 'A paragraph in each color, with its contrast ratio.', q: 'Which color for body text on dark?', opts: [
       { l: 'Warm white', d: 'Bright enough, a little softer than white', rec: 1, h: textOn('#e8e6e3'), t: '--text: #e8e6e3' },
       { l: 'Pure white', d: 'The most contrast', h: textOn('#ffffff'), t: '--text: #ffffff' },
       { l: 'Mid grey', d: 'Low glare, harder to read', h: textOn('#8a8885'), t: '--text: #8a8885' }] },
-    { kind: 'mock', kn: 'Status colours → the badges', why: 'The three status badges in each set.', q: 'Which colours for build status?', now: status([['#ffffff', '#2e7d32'], ['#ffffff', '#f9a825'], ['#ffffff', '#c62828']]), opts: [
-      { l: 'Tinted', d: 'Coloured text on a light tint', rec: 1, h: status([['#1e7a3c', '#e6f4ea'], ['#8a5a00', '#fdf3dc'], ['#b3261e', '#fbe9e7']]), t: 'success #1e7a3c/#e6f4ea …' },
-      { l: 'Outline', d: 'Colour on the edge only', h: vx(`<div style="display:flex;flex-direction:column;gap:5px">${[['Deployed', '#1e7a3c'], ['Build slow', '#8a5a00'], ['Failed', '#b3261e']].map(([l, c]) => `<div class="row" style="gap:7px;color:${c};border:1.5px solid ${c};border-radius:5px;padding:4px 8px;font-weight:600"><i style="width:7px;height:7px;border-radius:50%;background:${c}"></i>${l}</div>`).join('')}</div>`), t: 'success border #1e7a3c …' },
-      { l: 'Keep solid', d: 'White on strong colour', same: 1, h: status([['#ffffff', '#2e7d32'], ['#ffffff', '#f9a825'], ['#ffffff', '#c62828']]), t: 'success #2e7d32, warn #f9a825, error #c62828' }] },
+    { kind: 'mock', kn: 'Status colors → the badges', why: 'The three status badges in each set.', q: 'Which colors for build status?', now: status([['#ffffff', '#2e7d32'], ['#ffffff', '#f9a825'], ['#ffffff', '#c62828']]), opts: [
+      { l: 'Tinted', d: 'Colored text on a light tint', rec: 1, h: status([['#1e7a3c', '#e6f4ea'], ['#8a5a00', '#fdf3dc'], ['#b3261e', '#fbe9e7']]), t: 'success #1e7a3c/#e6f4ea …' },
+      { l: 'Outline', d: 'Color on the edge only', h: vx(`<div style="display:flex;flex-direction:column;gap:5px">${[['Deployed', '#1e7a3c'], ['Build slow', '#8a5a00'], ['Failed', '#b3261e']].map(([l, c]) => `<div class="row" style="gap:7px;color:${c};border:1.5px solid ${c};border-radius:5px;padding:4px 8px;font-weight:600"><i style="width:7px;height:7px;border-radius:50%;background:${c}"></i>${l}</div>`).join('')}</div>`), t: 'success border #1e7a3c …' },
+      { l: 'Keep solid', d: 'White on strong color', same: 1, h: status([['#ffffff', '#2e7d32'], ['#ffffff', '#f9a825'], ['#ffffff', '#c62828']]), t: 'success #2e7d32, warn #f9a825, error #c62828' }] },
     { kind: 'mock', kn: 'Gradient → the hero', why: 'The hero section with each background.', q: 'Should the hero have a gradient?', now: hero('#ffffff'), opts: [
       { l: 'Subtle', d: 'A soft wash from cream to blue', rec: 1, h: hero('linear-gradient(135deg,#faf9f5,#e3e9fd)'), t: 'linear-gradient(135deg, #faf9f5, #e3e9fd)' },
       { l: 'Bold', d: 'Orange to purple, loud', h: hero('linear-gradient(135deg,#f6b48f,#c9a7ea)'), t: 'linear-gradient(135deg, #f6b48f, #c9a7ea)' },
@@ -442,5 +442,5 @@ const pricing = {
   ],
 };
 
-window.MORE_SETS = { charts, type, layout, components, arch, motion, colour, images, copy, pricing };
+window.MORE_SETS = { charts, type, layout, components, arch, motion, color, images, copy, pricing };
 })();
