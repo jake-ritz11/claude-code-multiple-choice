@@ -69,6 +69,8 @@ html.fs .view.on .row{flex:none}
 .notes code{font:12.5px var(--mono);background:var(--muted);padding:0 4px;border-radius:4px;color:var(--ink)}
 
 /* Narrow screens: the demos open on the Phone device; the desktop window is drawn at full size and scaled to fit, read-only. */
+.try{flex-basis:100%;grid-column:1/-1;width:100%;order:99;margin:0;font-size:14px;color:var(--sub)}
+html.fs .try{display:none}
 .fitnote{display:none;margin:0;font-size:14px;color:var(--sub);text-align:center;flex-basis:100%}
 @media(max-width:1100px){.row{flex-direction:column;align-items:stretch}.notes{flex:none;width:100%;max-width:640px}}
 @media(max-width:700px){
@@ -355,8 +357,9 @@ html.embed .cardonly .user{margin:0}
 <main class="wrap th-dark">
 <section class="view" id="v-redesign">
 <div class="cap"><p class="eyebrow">Independent design study · not affiliated with Anthropic · sample content</p><h1>Preview enhancement for AskUserQuestion</h1>
-<p>Today's desktop card already has a preview box beside the options, but it holds plain text. Here the box shows what each choice changes, in a form that fits the question. Questions come in a row, up to four, as AskUserQuestion allows.</p></div>
+<p>Claude Code's question card lists every option as text, so I can't see what I'm choosing. I redesigned it so the preview box shows what each option changes.</p></div>
 <div class="ctl">
+<p class="try">Hover or tap the options to change the preview.</p>
 <div class="field"><span>Question set</span><select class="setsel" id="set" aria-label="Question set"></select></div>
 <div class="field"><span>Layout</span><span class="seg" id="lay"><button data-l="split">Split</button><button data-l="expand">Expand</button><button data-l="side">Side by side</button><button data-l="cards">Cards</button></span></div>
 <div class="field"><span>Device</span><span class="seg" id="dev"><button data-d="desktop">Desktop</button><button data-d="phone">Phone</button></span></div>
