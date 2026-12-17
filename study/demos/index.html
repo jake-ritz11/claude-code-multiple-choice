@@ -46,6 +46,15 @@ main{padding:0 0 80px}
 .stage>.win{width:100%}
 /* Fit both ways, shrink only: the window and phone scale down so the whole stage fits under the sticky header. */
 @media(min-width:701px){.stage{min-height:calc(926px*var(--fht,1))}#stage .win{zoom:var(--fhw,1)}#todaystage .win,.ip{zoom:var(--fht,1)}}
+/* Full screen: the toggles and stage pinned over the whole page and refitted; real browser full screen too where the browser allows it (not iPhone). */
+.fsbtn{margin-left:8px;width:38px;justify-content:center;padding-left:0;padding-right:0}
+.fsbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.fs{overflow:hidden}
+html.fs header,html.fs .view.on .cap,html.fs .notes,html.fs .fitnote{display:none!important}
+html.fs .view.on{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding:12px 16px;overflow:auto}
+html.fs .view.on .row{flex:1;min-height:0}
+html.fs .view.on .stage{flex:1;min-height:0!important}
+@media(max-width:700px){html.fs .view.on .fsbtn{position:absolute;top:12px;right:16px;margin:0}html.fs .view.on .ctl{position:relative}}
 /* Desktop: the toggles and the stage fit on one screen together; labels sit beside their controls to keep the bar slim. */
 @media(min-width:701px){
  .ctl{margin:0 0 12px;gap:10px 20px;align-items:center}
@@ -329,14 +338,14 @@ html.embed .cardonly .user{margin:0}
 <div class="field"><span>Question set</span><span class="seg" id="set"><button data-s="design">Design</button><button data-s="build">Build</button></span></div>
 <div class="field"><span>Layout</span><span class="seg" id="lay"><button data-l="split">Split</button><button data-l="expand">Expand</button><button data-l="side">Side by side</button><button data-l="cards">Cards</button></span></div>
 <div class="field"><span>Device</span><span class="seg" id="dev"><button data-d="desktop">Desktop</button><button data-d="phone">Phone</button></span></div>
-<div class="field"><span>Theme</span><span class="seg" data-theme><button data-t="dark">Dark</button><button data-t="light">Light</button></span></div><button class="sub" id="restart">Restart</button>
+<div class="field"><span>Theme</span><span class="seg" data-theme><button data-t="dark">Dark</button><button data-t="light">Light</button></span></div><button class="sub" id="restart">Restart</button><button class="sub fsbtn" data-fs aria-pressed="false" aria-label="Full screen" title="Full screen"></button>
 </div>
 <div class="row"><div class="stage" id="stage"></div><div class="notes" id="why"></div></div>
 </section>
 
 <section class="view" id="v-today">
 <div class="cap"><p class="eyebrow">Independent design study · not affiliated with Anthropic · sample content</p><h1>Today, for reference</h1><p>Desktop rebuilt from screenshots of the current app: options left, a plain-text preview box right, a pager, checkboxes for multi-select. iPhone from screenshots of the current app: the card docks over the composer and hides the chat, has no preview at all, and × folds it into the composer.</p></div>
-<div class="ctl"><div class="field"><span>Question set</span><span class="seg" id="set2"><button data-s="design">Design</button><button data-s="build">Build</button></span></div><div class="field"><span>Theme</span><span class="seg" data-theme><button data-t="dark">Dark</button><button data-t="light">Light</button></span></div><button class="sub" id="restart2">Restart</button></div>
+<div class="ctl"><div class="field"><span>Question set</span><span class="seg" id="set2"><button data-s="design">Design</button><button data-s="build">Build</button></span></div><div class="field"><span>Theme</span><span class="seg" data-theme><button data-t="dark">Dark</button><button data-t="light">Light</button></span></div><button class="sub" id="restart2">Restart</button><button class="sub fsbtn" data-fs aria-pressed="false" aria-label="Full screen" title="Full screen"></button></div>
 <div class="stage" id="todaystage"></div>
 </section>
 </main>
@@ -421,7 +430,14 @@ const KIND_NAME={visual:'Visual → motion',colour:'Colour → applied',layout:'
 const NARROW=matchMedia('(max-width:700px)');
 let set='design',dev=NARROW.matches?'phone':'desktop',lay='split';
 // Scale factors for the desktop window (drawn 820px wide) and the phone (414px) to the room the page has.
-const fit=()=>{const s=document.querySelector('.view.on .stage');if(!s)return;if(!EMBED){const hd=document.querySelector('header'),ct=s.closest('.view')?.querySelector('.ctl'),cb=ct?ct.getBoundingClientRect().height+12:0,av=innerHeight-(hd?hd.offsetHeight:0)-cb-16-16-56,R=document.documentElement.style;R.setProperty('--fhw',Math.min(1,av/820).toFixed(3));R.setProperty('--fht',Math.min(1,av/868).toFixed(3))}const cs=getComputedStyle(s);const w=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const cap=EMBED?Infinity:1;document.documentElement.style.setProperty('--fitc',(w/720).toFixed(3));document.documentElement.style.setProperty('--fitw',Math.min(cap,w/820).toFixed(3));document.documentElement.style.setProperty('--fitp',Math.min(cap,w/414).toFixed(3))};
+const fit=()=>{const s=document.querySelector('.view.on .stage');if(!s)return;const FS=document.documentElement.classList.contains('fs');let avf=Infinity;if(!EMBED){const hd=FS?null:document.querySelector('header'),ct=s.closest('.view')?.querySelector('.ctl'),cb=ct?ct.getBoundingClientRect().height+12:0,av=innerHeight-(hd?hd.offsetHeight:0)-cb-(FS?24:32)-56,R=document.documentElement.style;if(FS)avf=av;R.setProperty('--fhw',Math.min(1,av/820).toFixed(3));R.setProperty('--fht',Math.min(1,av/868).toFixed(3))}const cs=getComputedStyle(s);const w=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const cap=EMBED?Infinity:1;document.documentElement.style.setProperty('--fitc',(w/720).toFixed(3));document.documentElement.style.setProperty('--fitw',Math.min(cap,w/820,avf/820).toFixed(3));document.documentElement.style.setProperty('--fitp',Math.min(cap,w/414,avf/868).toFixed(3))};
+const FSI={on:'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',off:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+const fsSet=on=>{document.documentElement.classList.toggle('fs',on);document.querySelectorAll('[data-fs]').forEach(b=>{b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Exit full screen':'Full screen');b.title=on?'Exit full screen':'Full screen';b.innerHTML=on?FSI.off:FSI.on});fit()};
+document.querySelectorAll('[data-fs]').forEach(b=>{b.innerHTML=FSI.on;b.onclick=()=>{const on=!document.documentElement.classList.contains('fs');fsSet(on);
+ // Real full screen where the browser allows it; iPhone Safari has no element full screen, so it keeps the overlay alone.
+ if(on){const el=document.documentElement;if(document.fullscreenEnabled&&el.requestFullscreen)el.requestFullscreen().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.documentElement.classList.contains('fs'))fsSet(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('fs')&&!document.fullscreenElement)fsSet(false)});
 addEventListener('resize',fit);
 const EMB=new URLSearchParams(location.search);const EMBED=EMB.get('embed');const EQ=Math.max(0,parseInt(EMB.get('q')||'0',10)||0);
 if(EMBED)document.documentElement.classList.add('embed');
@@ -453,7 +469,7 @@ function preview(o,q,small){
  case 'value':{const f=q.hit,mx=f*4,nw=f*o.v,old=f*q.base,same=o.v===q.base;
   const bars=`<div><div class="bar2"><i style="width:${old/mx*100}%"></i></div><div class="bar2 nw"><i style="width:${nw/mx*100}%"></i></div></div>`;
   if(small)return `<div class="chip">${old}→<b>${nw}</b> dmg</div>${bars}`;
-  return `<div class="cmp"><div><div class="k">Now</div><div class="v">×${q.base}</div></div><div class="ar">→</div><div><div class="k">${same?'Unchanged':'Claude suggests'}</div><div class="v${same?'':' new'}">×${o.v}</div></div></div>
+  return `<div class="cmp"><div><div class="k">Now</div><div class="v">×${q.base}</div></div><div class="ar">→</div><div><div class="k">${same?'Unchanged':'This option'}</div><div class="v${same?'':' new'}">×${o.v}</div></div></div>
    <div class="eff"><span class="k">Late-game crit</span><span class="n">${old} dmg</span><span class="n" style="color:${same?'inherit':'var(--addk)'}">${nw} dmg${same?'':` (+${nw-old})`}</span></div>${bars}`}
  case 'code':return `<div class="diff">${o.diff.map(([t,x])=>`<div class="${t=='+'?'a':t=='-'?'d':t=='h'?'h':''}">${t=='h'?'':t+' '}${esc(x)}</div>`).join('')}</div>`;
  }
