@@ -36,6 +36,7 @@ main{padding:0 0 80px}
 .ctl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 24px;margin:0 0 18px}
 .field{display:grid;gap:6px;font-size:13px;font-weight:550;color:var(--ink)}
 .seg{display:inline-flex;gap:2px;padding:4px;background:var(--muted);border:1px solid var(--line);border-radius:10px;width:fit-content;max-width:100%}
+.setsel{font:inherit;font-size:13px;font-weight:500;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:5px 30px 5px 11px;min-height:32px;cursor:pointer;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat}
 .seg button{border:0;background:none;padding:5px 12px;min-height:30px;border-radius:7px;font-size:14px;font-weight:500;color:var(--sub);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
 .seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px #0002}
 .sub{margin-left:auto;display:inline-flex;align-items:center;min-height:40px;padding:9px 15px;border-radius:9px;background:var(--paper);border:1px solid var(--line);box-shadow:0 1px 2px #00000009;font-size:14px;font-weight:550;color:var(--ink);cursor:pointer}
@@ -356,7 +357,7 @@ html.embed .cardonly .user{margin:0}
 <div class="cap"><p class="eyebrow">Independent design study · not affiliated with Anthropic · sample content</p><h1>Preview enhancement for AskUserQuestion</h1>
 <p>Today's desktop card already has a preview box beside the options, but it holds plain text. Here the box shows what each choice changes, in a form that fits the question. Questions come in a row, up to four, as AskUserQuestion allows.</p></div>
 <div class="ctl">
-<div class="field"><span>Question set</span><span class="seg" id="set"><button data-s="design">Design</button><button data-s="build">Build</button><button data-s="ship">Ship</button></span></div>
+<div class="field"><span>Question set</span><select class="setsel" id="set" aria-label="Question set"></select></div>
 <div class="field"><span>Layout</span><span class="seg" id="lay"><button data-l="split">Split</button><button data-l="expand">Expand</button><button data-l="side">Side by side</button><button data-l="cards">Cards</button></span></div>
 <div class="field"><span>Device</span><span class="seg" id="dev"><button data-d="desktop">Desktop</button><button data-d="phone">Phone</button></span></div>
 <div class="field"><span>Theme</span><span class="seg" data-theme><button data-t="dark">Dark</button><button data-t="light">Light</button></span></div><button class="sub" id="restart">Restart</button><button class="sub fsbtn" data-fs aria-pressed="false" aria-label="Full screen" title="Full screen"></button>
@@ -366,12 +367,13 @@ html.embed .cardonly .user{margin:0}
 
 <section class="view" id="v-today">
 <div class="cap"><p class="eyebrow">Independent design study · not affiliated with Anthropic · sample content</p><h1>Today, for reference</h1><p>Desktop rebuilt from screenshots of the current app: options left, a plain-text preview box right, a pager, checkboxes for multi-select. iPhone from screenshots of the current app: the card docks over the composer and hides the chat, has no preview at all, and × folds it into the composer.</p></div>
-<div class="ctl"><div class="field"><span>Question set</span><span class="seg" id="set2"><button data-s="design">Design</button><button data-s="build">Build</button><button data-s="ship">Ship</button></span></div><div class="field"><span>Theme</span><span class="seg" data-theme><button data-t="dark">Dark</button><button data-t="light">Light</button></span></div><button class="sub" id="restart2">Restart</button><button class="sub fsbtn" data-fs aria-pressed="false" aria-label="Full screen" title="Full screen"></button></div>
+<div class="ctl"><div class="field"><span>Question set</span><select class="setsel" id="set2" aria-label="Question set"></select></div><div class="field"><span>Theme</span><span class="seg" data-theme><button data-t="dark">Dark</button><button data-t="light">Light</button></span></div><button class="sub" id="restart2">Restart</button><button class="sub fsbtn" data-fs aria-pressed="false" aria-label="Full screen" title="Full screen"></button></div>
 <div class="stage" id="todaystage"></div>
 </section>
 </main>
 <div class="toast" id="toast"></div>
 
+<script src="visual-sets.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -459,6 +461,8 @@ const SETS={
     {l:'Don\'t post',d:'Nothing goes to the pull request',none:1}]},
   ]},
 };
+Object.assign(SETS,window.MORE_SETS||{});
+const SET_LABEL=k=>SETS[k].label||k[0].toUpperCase()+k.slice(1);
 // What today's text-only preview box would hold.
 for(const s of Object.values(SETS))for(const q of s.qs)for(const o of q.opts){
  if(o.t)continue;
@@ -523,6 +527,7 @@ function preview(o,q,small){
   return `<div class="tbl"><table><tr><th></th>${q.cols.map((c,i)=>`<td class="hd${i===o.ci?' on':''}">${esc(c)}</td>`).join('')}</tr>${q.rows.map(r=>`<tr><th>${esc(r[0])}</th>${r.slice(1).map((v,i)=>`<td class="${i===o.ci?'on':''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`}
  case 'commits':return `<div class="cms">${o.cm.map((c,i)=>`<div class="cm"><b><span>${i+1}</span>${esc(c[0])}</b>${c[1].map(f=>`<code>${esc(f)}</code>`).join('')}</div>`).join('')}</div>`;
  case 'draft':return o.none?`<div class="drf none">Nothing is posted. The review stays open on #42.</div>`:`<div class="drf"><div class="dh"><i></i><b>you</b><span>on ${esc(q.at)}</span></div>${o.body.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`;
+ case 'mock':return small||!q.now?o.h:`<div class="pair"${q.stack?' style="grid-template-columns:1fr"':''}><div><div class="k" style="margin-bottom:4px">Now</div>${q.now}</div><div><div class="k" style="margin-bottom:4px">${o.same?'Unchanged':'This option'}</div>${o.h}</div></div>`;
  case 'code':return `<div class="diff">${o.diff.map(([t,x])=>`<div class="${t=='+'?'a':t=='-'?'d':t=='h'?'h':''}">${t=='h'?'':t+' '}${esc(x)}</div>`).join('')}</div>`;
  }
  return '';
@@ -697,8 +702,8 @@ function draw(){
   const sc=$('#stage .transcript');sc.scrollTop=sc.scrollHeight;
  }
  const q=S.qs[st.i];
- $('#why').innerHTML=LAYWHY[lay]+`<h2>This question: ${KIND_NAME[q.kind]}</h2><ul>${WHY[q.kind]}</ul>`+COMMON;
- $$('#set button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===set));
+ $('#why').innerHTML=LAYWHY[lay]+`<h2>This question: ${KIND_NAME[q.kind]||q.kn}</h2><ul>${WHY[q.kind]||'<li>'+q.why+'</li>'}</ul>`+COMMON;
+ $('#set').value=set;
  $$('#lay button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lay));
  $$('#dev button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dev));
 }
@@ -725,7 +730,8 @@ const WHY={
 };
 const COMMON=`<h2>Same on every question</h2><ul><li>Pager, Skip, Next and Send all as today.</li><li>On the phone the card sits in the conversation instead of docking over it, and, as today, the composer only comes back when × folds the card into it, with the \"waiting for your answer\" banner (<a href="https://github.com/anthropics/claude-code/issues/114846">#114846</a>); a first tap previews, so a stray tap doesn't answer (<a href="https://github.com/anthropics/claude-code/issues/111553">#111553</a>).</li></ul>`;
 
-$$('#set button').forEach(b=>b.onclick=()=>{set=b.dataset.s;st=fresh();draw()});
+for(const id of ['set','set2'])$('#'+id).innerHTML=Object.keys(SETS).map(k=>`<option value="${k}">${SET_LABEL(k)} · ${SETS[k].qs.length} questions</option>`).join('');
+$('#set').onchange=e=>{set=e.target.value;st=fresh();draw()};
 $$('#lay button').forEach(b=>b.onclick=()=>{lay=b.dataset.l;draw()});
 $$('#dev button').forEach(b=>b.onclick=()=>{dev=b.dataset.d;draw()});
 $('#restart').onclick=()=>{st=fresh();draw()};
@@ -754,9 +760,9 @@ function drawToday(){
  $('#todaystage').innerHTML=`<p class="fitnote">Desktop view, scaled to fit this screen. Open the page on a computer to use it.</p><div class="win" style="height:868px"><div class="transcript"><div class="user">${esc(S.user)}</div>${S.ctx}${after}</div>${composer()}</div><div id="todayphone" style="display:contents">${ipscreen(S,true)}</div>`;
  if(!st.sent){wire($('#todaystage .win'),S,false,drawToday);ipwire($('#todayphone'),S,true,drawToday)}
  const sc=$('#todaystage .transcript');sc.scrollTop=sc.scrollHeight;
- $$('#set2 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===tset));
+ $('#set2').value=tset;
 }
-$$('#set2 button').forEach(b=>b.onclick=()=>{tset=b.dataset.s;st=fresh();drawToday()});
+$('#set2').onchange=e=>{tset=e.target.value;st=fresh();drawToday()};
 $('#restart2').onclick=()=>{st=fresh();drawToday()};
 
 const setTheme=t=>{if(EMBED)document.documentElement.style.colorScheme=t;const m=$('main');m.classList.remove('th-dark','th-light');m.classList.add('th-'+t);$$('[data-theme] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))};
@@ -766,7 +772,7 @@ setTheme('dark');
 document.addEventListener('scroll',e=>{const t=e.target;if(!(t instanceof Element)||!t.closest('.ips'))return;t.classList.add('scrolling');clearTimeout(t._sc);t._sc=setTimeout(()=>t.classList.remove('scrolling'),900)},true);
 function route(){const h=location.hash.slice(1)||'redesign';$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));$$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h));st=fresh();h==='today'?drawToday():draw();fit()}
 if(EMBED){
- tset=['build','ship'].includes(EMB.get('set'))?EMB.get('set'):'design';setTheme(EMB.get('theme')==='light'?'light':'dark');
+ tset=SETS[EMB.get('set')]?EMB.get('set'):'design';setTheme(EMB.get('theme')==='light'?'light':'dark');
  $('#v-today').classList.add('on');st=fresh();drawToday();
  // The page that frames this sends its theme as it changes.
  addEventListener('message',e=>{const t=e.data&&e.data.qcTheme;if(t==='light'||t==='dark'){setTheme(t);embedHeight()}});
