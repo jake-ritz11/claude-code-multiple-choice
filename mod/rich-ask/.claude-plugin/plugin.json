@@ -1,0 +1,6 @@
+{
+  "name": "rich-ask",
+  "version": "0.1.0",
+  "description": "A question picker that shows the difference each choice makes: previews with motion, code and diffs, side-by-side compare, and context that stays in view.",
+  "types": "./types/index.d.ts"
+}

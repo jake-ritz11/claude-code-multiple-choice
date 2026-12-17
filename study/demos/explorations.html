@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Question picker explorations</title>
+<style>
+:root{--page:#ecebe6;--bg:#faf9f5;--card:#fff;--ink:#1f1e1d;--mut:#73726c;--line:#e5e3da;--opt:#f3f2ee;--opth:#ebe9e2;--dot:#d97757;--sel:#1f1e1d;--add:#e6f4ea;--addk:#1e7a3c;--del:#fbe9e7;--delk:#b3261e;--code:#f5f4ef}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif}
+code,.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:14px 20px;background:#1f1e1d;position:sticky;top:0;z-index:5}
+nav a{color:#d8d6cf;text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:600;font-size:13px}
+nav a[aria-current]{background:#fff;color:#1f1e1d}
+nav span{color:#8b8984;margin-left:auto;font-size:12px;align-self:center}
+section{display:none;padding:24px 20px 60px;max-width:1280px;margin:0 auto}
+section.on{display:block}
+.cap{max-width:760px;margin:0 0 18px}
+.cap h1{font-size:24px;margin:0 0 4px;line-height:1.2}
+.cap p{margin:0;color:#55534e}
+.cap a{color:#0a5cff}
+.stagewrap{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+
+/* desktop window */
+.win.tall{height:980px}
+.win{flex:1 1 760px;max-width:980px;background:var(--bg);border:1px solid #d9d7cf;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.12);overflow:hidden;display:flex;flex-direction:column;height:720px}
+.bar{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+.bar b{color:var(--ink);font-weight:500}
+.body{flex:1;display:flex;min-height:0}
+.chat{flex:1;display:flex;flex-direction:column;min-height:0}
+.transcript{flex:1;overflow:auto;padding:18px 26px 8px;font-size:13.5px}
+.transcript p{margin:0 0 10px}
+.transcript .dim{color:var(--mut)}
+.transcript code{background:var(--code);padding:1px 5px;border-radius:4px}
+.composer{margin:8px 14px 12px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;min-height:64px;color:var(--mut);font-size:13px;display:flex;flex-direction:column;justify-content:space-between}
+.composer .row{display:flex;justify-content:space-between;font-size:11.5px;margin-top:8px}
+
+/* built-in card, as today */
+.ask{margin:4px 14px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.ask .hd{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13.5px;margin:0 2px 8px}
+.ask .hd i{width:6px;height:6px;border-radius:50%;background:var(--dot)}
+.ask .hd s{margin-left:auto;text-decoration:none;color:var(--mut);font-weight:400;cursor:pointer}
+.o{display:flex;gap:10px;align-items:flex-start;background:var(--opt);border-radius:8px;padding:8px 10px;margin-bottom:5px;cursor:pointer;border:1px solid transparent;width:100%;text-align:left;font:inherit;color:inherit}
+.o:hover{background:var(--opth)}
+.o[aria-pressed=true]{border-color:var(--sel);background:#fff}
+.o .t{flex:1}
+.o .l{font-size:13px}
+.o .d{font-size:11.5px;color:var(--mut)}
+.o kbd{font:11px ui-monospace,monospace;background:#e6e4dc;border-radius:4px;padding:1px 6px;color:#55534e}
+.other input{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:inherit;font-size:12.5px;background:#fff}
+.ft{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
+.btn{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;color:var(--ink)}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn:disabled{background:#f1f0ec;color:#b5b3ad;cursor:default}
+.pv{border:1px solid var(--line);border-radius:8px;background:#fff;font:11.5px/1.45 ui-monospace,monospace;white-space:pre;padding:8px 10px;color:#3d3c39;overflow:hidden}
+
+/* motion previews (the subject of the question) */
+.mot{height:74px;border-radius:8px;background:#1f1e1d;display:grid;place-items:center;overflow:hidden;position:relative}
+.mot.lg{height:150px}
+.logo{font:800 26px/1 ui-sans-serif,system-ui,sans-serif;color:#fff;letter-spacing:.02em;display:flex}
+.mot.lg .logo{font-size:44px}
+.logo b{color:#f54b16;font-weight:800}
+.a-fade .logo{animation:fade 2.4s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes fade{0%{opacity:0;transform:translateY(14px)}35%,85%{opacity:1;transform:none}100%{opacity:0}}
+.a-stag .logo span{display:inline-block;animation:stag 2.4s cubic-bezier(.2,.8,.2,1) infinite both}
+.a-stag .logo span:nth-child(2){animation-delay:.08s}.a-stag .logo span:nth-child(3){animation-delay:.16s}.a-stag .logo span:nth-child(4){animation-delay:.24s}.a-stag .logo span:nth-child(5){animation-delay:.32s}.a-stag .logo span:nth-child(6){animation-delay:.4s}
+@keyframes stag{0%{opacity:0;transform:translateY(18px)}30%,85%{opacity:1;transform:none}100%{opacity:0}}
+.a-wipe .logo{animation:wipe 2.4s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes wipe{0%{clip-path:inset(0 100% 0 0)}40%,85%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+.a-alt .logo{animation:alt 9.6s steps(1) infinite}
+.a-alt .logo span{display:inline-block;animation:stag 2.4s cubic-bezier(.2,.8,.2,1) infinite both}
+.a-alt .tag{position:absolute;bottom:6px;right:8px;font:10px ui-monospace,monospace;color:#8b8984}
+@media(prefers-reduced-motion:reduce){.mot *{animation:none!important}}
+
+.diff{font:11.5px/1.5 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.diff div{padding:0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.diff .a{background:var(--add);color:var(--addk)}.diff .d{background:var(--del);color:var(--delk)}.diff .h{color:var(--mut);background:#f7f6f2}
+
+/* A: stage above the card */
+.stage{margin:4px 14px 6px;border:1px dashed #c9c6bb;border-radius:12px;padding:10px;background:#f6f5f0}
+.stage .sh{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);margin-bottom:8px}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.col{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.col h4{margin:0;font-size:12.5px;display:flex;justify-content:space-between}
+.col h4 kbd{font:10.5px ui-monospace,monospace;background:#eceae3;border-radius:4px;padding:0 5px;color:#55534e}
+.col.hl{outline:2px solid var(--ink)}
+
+/* B: pane */
+.pane{width:46%;border-left:1px solid var(--line);background:#fff;display:flex;flex-direction:column;min-height:0}
+.pane .ph{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:600;font-size:13px}
+.pane .ph i{width:6px;height:6px;border-radius:50%;background:var(--dot)}
+.pane .ph .x{margin-left:auto;color:var(--mut);font-weight:400}
+.pane .pb{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:10px}
+.focus{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.focus h3{margin:0;font-size:14px}
+.focus p{margin:0;font-size:12.5px;color:var(--mut)}
+.note{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:12px}
+.tog{display:flex;gap:4px;background:var(--opt);border-radius:8px;padding:3px;align-self:flex-start}
+.tog button{font:inherit;font-size:12px;border:0;background:none;border-radius:6px;padding:3px 10px;cursor:pointer;color:var(--mut)}
+.tog button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
+/* phone */
+.phone{width:340px;flex:none;height:720px;background:#111;border-radius:44px;padding:12px;box-shadow:0 18px 50px rgba(0,0,0,.2)}
+.scr{height:100%;background:#f5f4f0;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.sb{display:flex;justify-content:space-between;padding:12px 22px 4px;font-size:12px;font-weight:600}
+.tb{display:flex;align-items:center;gap:10px;padding:6px 14px 8px;font-size:13.5px;border-bottom:1px solid #e6e4dc}
+.tb small{display:block;color:var(--mut);font-size:10.5px}
+.pchat{flex:1;overflow:auto;padding:12px 16px;font-size:13.5px}
+.pchat p{margin:0 0 10px}
+.pask{background:#f5f4f0;border:1px solid #dedbd1;border-radius:16px;padding:14px 0 10px;margin:0 10px 10px}
+.pask h3{font-size:17px;font-weight:500;margin:0 16px 8px;line-height:1.3}
+.prow{padding:10px 16px;border-top:1px solid #e3e0d6;cursor:pointer}
+.prow:first-of-type{border-top:0}
+.prow .l{font-size:14.5px}
+.prow .d{font-size:12.5px;color:#6b6963}
+.prow[aria-pressed=true]{background:#ebe9e2}
+.pskip{display:flex;justify-content:flex-end;padding:8px 14px 0}
+.pskip .btn{font-size:14px;padding:8px 22px;border-radius:12px}
+.pcomp{margin:8px 12px 14px;background:#fff;border:1px solid #e0ddd3;border-radius:22px;padding:11px 16px;color:var(--mut);font-size:13.5px}
+.dimmer{position:absolute;inset:0;background:rgba(0,0,0,.18)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:74%;overflow:auto;background:#f5f4f0;border-radius:22px 22px 0 0;padding-top:8px;box-shadow:0 -8px 30px rgba(0,0,0,.15)}
+.grab{width:36px;height:4px;border-radius:2px;background:#cfccc2;margin:0 auto 10px}
+.ccard{background:#fff;border:1px solid #e0ddd3;border-radius:14px;padding:10px;margin:0 0 8px}
+.ccard h4{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.ccard .btn{font-size:12.5px;padding:4px 14px;border-radius:9px}
+.ccard[aria-pressed=true]{outline:2px solid var(--ink)}
+.chip{display:inline-block;font-size:11px;color:var(--mut);border:1px solid #dedbd1;border-radius:99px;padding:1px 8px;margin-bottom:6px}
+
+.notes{flex:1 1 260px;max-width:330px;font-size:13px}
+.notes h2{font-size:14px;margin:0 0 6px}
+.notes ul{margin:0 0 14px;padding-left:18px}
+.notes li{margin-bottom:6px}
+.sample{font-size:11.5px;color:#7a7872;margin-top:10px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f1e1d;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<nav>
+<a href="#today">Today · desktop</a><a href="#today-phone">Today · phone</a><a href="#a">A · Stage</a><a href="#b">B · Pane</a><a href="#c">C · Cards</a>
+<span>Demo mock-ups · sample content</span>
+</nav>
+
+<!-- TODAY desktop -->
+<section id="today">
+<div class="cap"><h1>Today: the question card on desktop</h1><p>Rebuilt from a real screenshot (<a href="https://github.com/anthropics/claude-code/issues/47305">#47305</a>). The options are text. The motion they describe lives in the transcript above, which the card squeezes into a strip.</p></div>
+<div class="stagewrap">
+<div class="win">
+<div class="bar">portfolio / <b>Logo animation</b></div>
+<div class="body"><div class="chat">
+<div class="transcript" id="t-today"></div>
+<div class="ask" data-ask="today"></div>
+<div class="composer">Reply…<div class="row"><span>Accept edits · +</span><span>Opus</span></div></div>
+</div></div></div>
+<div class="notes"><h2>What breaks</h2><ul>
+<li><b>Previews can't show it.</b> "Settles softly" vs "overshoots" is motion; the card only has words.</li>
+<li><b>All text looks the same.</b> Labels, descriptions and the CSS they imply share one grey.</li>
+<li><b>No difference shown.</b> Nothing says what each choice changes in the code.</li>
+<li><b>Context squeezed.</b> Card takes the view; the explanation scrolls away (<a href="https://github.com/anthropics/claude-code/issues/62493">#62493</a>).</li></ul></div>
+</div></section>
+
+<!-- TODAY phone -->
+<section id="today-phone">
+<div class="cap"><h1>Today: the same question on the phone</h1><p>Rebuilt from a real Android screenshot (<a href="https://github.com/anthropics/claude-code/issues/62493">#62493</a>). Tapping an option moves on at once, so previews never show (<a href="https://github.com/anthropics/claude-code/issues/111553">#111553</a>); on iPhone the card covers about half the screen (<a href="https://github.com/anthropics/claude-code/issues/114846">#114846</a>).</p></div>
+<div class="stagewrap">
+<div class="phone"><div class="scr">
+<div class="sb"><span>10:19</span><span>69%</span></div>
+<div class="tb">←<div>Logo animation<small>Remote control</small></div></div>
+<div class="pchat" id="p-today"></div>
+<div class="dimmer"></div>
+<div class="sheet"><div class="grab"></div><div class="pask" data-ask="phone-today" style="border:0;margin:0"></div></div>
+</div></div>
+<div class="notes"><h2>What breaks</h2><ul>
+<li>The context Claude wrote is under the sheet. Reading it means closing the question and opening it again.</li>
+<li>Descriptions run long because words are carrying what a picture should.</li></ul></div>
+</div></section>
+
+<!-- A -->
+<section id="a">
+<div class="cap"><h1>A · Comparison stage above the card</h1><p>The built-in card stays exactly as it is: keys, Other, Skip, Submit. Above it, a stage plays every option side by side with the change it makes. This is the one direction a mod can ship today: mods draw above the dialog, 48 rows on desktop and phone.</p></div>
+<div class="stagewrap">
+<div class="win tall">
+<div class="bar">portfolio / <b>Logo animation</b></div>
+<div class="body"><div class="chat">
+<div class="transcript" id="t-a" style="flex:1 1 60px"></div>
+<div class="stage"><div class="sh"><span>All 4 options · playing</span><span>diff vs <code>logo.css</code></span></div><div class="cols" id="cols-a"></div></div>
+<div class="ask" data-ask="a"></div>
+<div class="composer" style="min-height:48px">Reply…</div>
+</div></div></div>
+<div class="notes"><h2>Answers</h2><ul>
+<li>Motion shows as motion; the diff shows the code each choice writes.</li>
+<li>Focus on the card highlights its column (hover a row).</li>
+<li>Side by side suits up to about 5 options (<a href="https://www.nngroup.com/articles/comparison-tables/">NN/g</a>).</li></ul>
+<h2>Costs</h2><ul><li>Takes height from the transcript.</li><li>Terminal: 12 rows, code only.</li></ul></div>
+</div></section>
+
+<!-- B -->
+<section id="b">
+<div class="cap"><h1>B · The question in a pane beside the chat</h1><p>The transcript stays whole on the left. The pane lists the options, plays the focused one large with its diff, and flips to compare-all. Arrow keys move focus, as a font picker previews each font as you arrow through.</p></div>
+<div class="stagewrap">
+<div class="win" style="max-width:1100px">
+<div class="bar">portfolio / <b>Logo animation</b></div>
+<div class="body">
+<div class="chat"><div class="transcript" id="t-b"></div><div class="composer">Reply… <span style="font-size:11.5px">(answer in your own words here)</span></div></div>
+<div class="pane"><div class="ph"><i></i>Which reveal should the logo use?<span class="x">×</span></div><div class="pb" id="pane-b"></div></div>
+</div></div>
+<div class="notes"><h2>Answers</h2><ul>
+<li>Context never covered: the chat keeps its full height.</li>
+<li>Big preview of the focused option; compare-all when it matters.</li>
+<li>No 4-option cap; a note on any option.</li></ul>
+<h2>Costs</h2><ul><li>A mod must replace the built-in tool to do this.</li><li>On the phone a pane takes the whole screen.</li></ul></div>
+</div></section>
+
+<!-- C -->
+<section id="c">
+<div class="cap"><h1>C · Cards in the conversation (phone)</h1><p>The question is part of the chat, not a sheet over it. Each option is a card with its own preview and Pick; scroll up to reread the context at any time, and the composer below answers in your own words.</p></div>
+<div class="stagewrap">
+<div class="phone"><div class="scr">
+<div class="sb"><span>10:19</span><span>69%</span></div>
+<div class="tb">←<div>Logo animation<small>Remote control</small></div></div>
+<div class="pchat" id="p-c"></div>
+<div class="pcomp">Or type your own answer…</div>
+</div></div>
+<div class="notes"><h2>Answers</h2><ul>
+<li>No sheet: nothing to close and reopen to read the context.</li>
+<li>Each card plays its motion; tapping Pick is a deliberate act, so a stray tap doesn't skip ahead.</li>
+<li>Like Material's standard sheet, the screen behind stays usable (<a href="https://github.com/material-components/material-components-android/blob/master/docs/components/BottomSheet.md">doc</a>).</li></ul>
+<h2>Costs</h2><ul><li>A long list scrolls the question itself away; a "jump to question" chip may be needed.</li></ul></div>
+</div></section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const OPTS=[
+ {k:'fade',l:'Fade up',d:'Name rises 14px and fades in, settles softly',rec:true,css:['  animation: none;','  animation: fade-up .6s cubic-bezier(.2,.8,.2,1);']},
+ {k:'stag',l:'Letter stagger',d:'Each letter rises 80ms after the last',css:['  animation: none;','  animation: rise .5s ease-out both;','  animation-delay: calc(var(--i) * 80ms);']},
+ {k:'wipe',l:'Mask wipe',d:'A hard edge reveals the name left to right',css:['  clip-path: none;','  animation: wipe .8s cubic-bezier(.65,0,.35,1);']},
+ {k:'alt',l:'Alternate all',d:'A different reveal on each visit',css:['  animation: none;','  animation: var(--reveal, fade-up) .6s ease-out;']},
+];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const logo=()=>'<div class="logo">'+'Ritz'.split('').map(c=>`<span>${c}</span>`).join('')+'<span><b>.</b></span></div>';
+const mot=(k,lg)=>`<div class="mot a-${k}${lg?' lg':''}">${logo()}${k=='alt'?'<span class="tag">changes per visit</span>':''}</div>`;
+const diff=o=>`<div class="diff"><div class="h">logo.css</div><div>.logo {</div><div class="d">-${esc(o.css[0])}</div>${o.css.slice(1).map(x=>`<div class="a">+${esc(x)}</div>`).join('')}<div>}</div></div>`;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)};
+
+const CONTEXT=`<p class="dim">Read <code>components/Logo.tsx</code>, <code>styles/logo.css</code></p>
+<p>The name in the header has no entrance yet. Four ways to reveal it, all CSS only and under 0.8s:</p>
+<p><b>Fade up</b> is the quietest. <b>Letter stagger</b> reads as typed. <b>Mask wipe</b> is the most graphic. <b>Alternate all</b> picks one per visit.</p>
+<p>All of them respect <code>prefers-reduced-motion</code>.</p>`;
+['#t-today','#t-a','#t-b'].forEach(s=>$(s).innerHTML=CONTEXT);
+['#p-today'].forEach(s=>$(s).innerHTML=CONTEXT);
+
+/* built-in desktop card, as today */
+function card(el,onFocus){
+ let sel=null;
+ el.innerHTML=`<div class="hd"><i></i>Which reveal should the logo use?<s>×</s></div>`+
+ OPTS.map((o,i)=>`<button class="o" data-i="${i}" aria-pressed="false"><span class="t"><div class="l">${esc(o.l)}${o.rec?' (Recommended)':''}</div><div class="d">${esc(o.d)}</div></span><kbd>${i+1}</kbd></button>`).join('')+
+ `<div class="o other" style="flex-direction:column;cursor:default"><div style="display:flex;width:100%"><span class="t l">Other</span><kbd>5</kbd></div><input placeholder="Type your own answer here" aria-label="Other answer"></div>
+ <div class="ft"><button class="btn">Skip</button><button class="btn sub" disabled>Submit ›</button></div>`;
+ const sub=el.querySelector('.sub');
+ el.querySelectorAll('.o[data-i]').forEach(b=>{
+  b.onclick=()=>{sel=+b.dataset.i;el.querySelectorAll('.o[data-i]').forEach(x=>x.setAttribute('aria-pressed',x===b));sub.disabled=false;onFocus&&onFocus(sel)};
+  b.onmouseenter=()=>onFocus&&onFocus(+b.dataset.i);
+ });
+ el.querySelector('input').oninput=e=>{sub.disabled=!e.target.value&&sel===null};
+ sub.onclick=()=>toast('Answer sent: '+(sel!==null?OPTS[sel].l:el.querySelector('input').value));
+}
+card($('[data-ask=today]'));
+
+/* phone today */
+$('[data-ask=phone-today]').innerHTML=`<h3>Which reveal should the logo use?</h3>`+OPTS.map((o,i)=>`<div class="prow" data-i="${i}"><div class="l">${esc(o.l)}</div><div class="d">${esc(o.d)}</div></div>`).join('')+`<div class="prow"><div class="l" style="color:#6b6963">Type something else…</div></div><div class="pskip"><button class="btn">Skip</button></div>`;
+$$('[data-ask=phone-today] .prow[data-i]').forEach(r=>r.onclick=()=>toast('Answered "'+OPTS[r.dataset.i].l+'" and moved on'));
+
+/* A */
+$('#cols-a').innerHTML=OPTS.map((o,i)=>`<div class="col" data-i="${i}"><h4>${esc(o.l)}<kbd>${i+1}</kbd></h4>${mot(o.k)}${diff(o)}</div>`).join('');
+card($('[data-ask=a]'),i=>$$('#cols-a .col').forEach(c=>c.classList.toggle('hl',+c.dataset.i===i)));
+
+/* B */
+let bf=0,bcmp=false;const notes={};
+function drawB(){
+ const o=OPTS[bf];
+ $('#pane-b').innerHTML=`<div class="tog" role="group"><button aria-pressed="${!bcmp}" data-m="one">One at a time</button><button aria-pressed="${bcmp}" data-m="all">Compare all</button></div>`+
+ (bcmp?`<div class="grid2">${OPTS.map((x,i)=>`<div class="col"><h4>${esc(x.l)}<button class="btn" data-p="${i}">Pick</button></h4>${mot(x.k)}${diff(x)}</div>`).join('')}</div>`:
+ `<div class="split"><div>${OPTS.map((x,i)=>`<button class="o" data-i="${i}" aria-pressed="${i===bf}"><span class="t"><div class="l">${esc(x.l)}${x.rec?' (Recommended)':''}</div><div class="d">${esc(x.d)}</div></span><kbd>${i+1}</kbd></button>`).join('')}
+  <button class="o" disabled><span class="t"><div class="l">5th, 6th… no cap</div><div class="d">More options fit; the list scrolls</div></span></button></div>
+  <div class="focus"><h3>${esc(o.l)}</h3>${mot(o.k,1)}<p>${esc(o.d)}</p>${diff(o)}<input class="note" placeholder="Note on this option (optional)" value="${esc(notes[bf]||'')}" aria-label="Note"><button class="btn pri" data-p="${bf}">Pick ${esc(o.l)}</button></div></div>`)+
+ `<div class="sample">↑ ↓ to move · Enter to pick · C to compare</div>`;
+ $$('#pane-b [data-m]').forEach(b=>b.onclick=()=>{bcmp=b.dataset.m=='all';drawB()});
+ $$('#pane-b .o[data-i]').forEach(b=>b.onclick=()=>{bf=+b.dataset.i;drawB()});
+ $$('#pane-b [data-p]').forEach(b=>b.onclick=()=>toast('Answer sent: '+OPTS[b.dataset.p].l+(notes[b.dataset.p]?' + note':'')));
+ const n=$('#pane-b .note');if(n)n.oninput=e=>notes[bf]=e.target.value;
+}
+drawB();
+addEventListener('keydown',e=>{
+ if(location.hash!=='#b'||e.target.tagName==='INPUT')return;
+ if(e.key==='ArrowDown'){bf=(bf+1)%OPTS.length;drawB();e.preventDefault()}
+ if(e.key==='ArrowUp'){bf=(bf+OPTS.length-1)%OPTS.length;drawB();e.preventDefault()}
+ if(e.key.toLowerCase()==='c'){bcmp=!bcmp;drawB()}
+ if(e.key==='Enter')toast('Answer sent: '+OPTS[bf].l);
+});
+
+/* C */
+$('#p-c').innerHTML=CONTEXT+`<span class="chip">Reveal · 1 of 1</span><p style="font-size:16px;font-weight:500;margin-bottom:8px">Which reveal should the logo use?</p>`+
+ OPTS.map((o,i)=>`<div class="ccard" data-i="${i}"><h4>${esc(o.l)}${o.rec?' <span style="font-weight:400;color:#73726c;font-size:12px">Recommended</span>':''}<button class="btn" data-p="${i}">Pick</button></h4>${mot(o.k)}<div style="font-size:12.5px;color:#6b6963;margin-top:6px">${esc(o.d)}</div></div>`).join('')+
+ `<p class="dim" style="font-size:12px">Scroll up to reread · type below to answer your way</p>`;
+$$('#p-c [data-p]').forEach(b=>b.onclick=()=>{$$('#p-c .ccard').forEach(c=>c.setAttribute('aria-pressed',c.dataset.i===b.dataset.p));toast('Answer sent: '+OPTS[b.dataset.p].l)});
+
+/* routing */
+function route(){const h=location.hash.slice(1)||'today';$$('section').forEach(s=>s.classList.toggle('on',s.id===h));$$('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h))}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
