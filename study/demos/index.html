@@ -188,6 +188,27 @@ html.fs .view.on .row{flex:none}
 .bar2{height:8px;border-radius:4px;background:var(--barbg);position:relative;overflow:hidden;margin-top:4px}
 .bar2 i{position:absolute;inset:0 auto 0 0;background:var(--bar);border-radius:4px}
 .bar2.nw i{background:#5fbf7c}
+.tree{font:12px/1.6 ui-monospace,monospace;border-radius:8px;background:var(--diffbg);padding:6px 0}
+.tree div{display:flex;justify-content:space-between;padding:0 10px;color:var(--tx3);white-space:pre}
+.tree .n{background:var(--add);color:var(--addk)}
+.tree em{font:600 10px/1.9 inherit;font-style:normal;text-transform:uppercase;letter-spacing:.04em}
+.tbl table{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{text-align:left;font-weight:400;color:var(--tx3);padding:5px 8px 5px 0;white-space:nowrap}
+.tbl td{padding:5px 8px;color:var(--tx2);font-variant-numeric:tabular-nums}
+.tbl td.hd{font-weight:600;color:var(--tx2)}
+.tbl td.on{background:var(--map);color:var(--ink2,inherit);font-weight:600}
+.tbl tr:first-child td.on{border-radius:6px 6px 0 0}.tbl tr:last-child td.on{border-radius:0 0 6px 6px}
+.cms{display:flex;flex-direction:column;gap:6px}
+.cm{background:var(--diffbg);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.cm b{font-size:12.5px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.cm b span{font:11px ui-monospace,monospace;color:var(--tx3)}
+.cm code{background:none!important;border:0!important;border-radius:0;font:11.5px/1.5 ui-monospace,monospace;color:var(--tx3);padding-left:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drf{background:var(--diffbg);border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.55}
+.drf p{margin:6px 0 0}
+.drf.none{color:var(--tx3)}
+.dh{display:flex;gap:6px;align-items:center;font-size:12px}
+.dh i{width:16px;height:16px;border-radius:50%;background:var(--map)}
+.dh span{color:var(--tx3)}
 .diff{font:12px/1.55 ui-monospace,monospace;border-radius:8px;overflow:hidden;background:var(--diffbg)}
 .diff div{padding:0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
 .diff .a{background:var(--add);color:var(--addk)}.diff .d{background:var(--del);color:var(--delk)}.diff .h{color:var(--tx3);background:var(--diffh)}
@@ -335,7 +356,7 @@ html.embed .cardonly .user{margin:0}
 <div class="cap"><p class="eyebrow">Independent design study · not affiliated with Anthropic · sample content</p><h1>Preview enhancement for AskUserQuestion</h1>
 <p>Today's desktop card already has a preview box beside the options, but it holds plain text. Here the box shows what each choice changes, in a form that fits the question. Questions come in a row, up to four, as AskUserQuestion allows.</p></div>
 <div class="ctl">
-<div class="field"><span>Question set</span><span class="seg" id="set"><button data-s="design">Design</button><button data-s="build">Build</button></span></div>
+<div class="field"><span>Question set</span><span class="seg" id="set"><button data-s="design">Design</button><button data-s="build">Build</button><button data-s="ship">Ship</button></span></div>
 <div class="field"><span>Layout</span><span class="seg" id="lay"><button data-l="split">Split</button><button data-l="expand">Expand</button><button data-l="side">Side by side</button><button data-l="cards">Cards</button></span></div>
 <div class="field"><span>Device</span><span class="seg" id="dev"><button data-d="desktop">Desktop</button><button data-d="phone">Phone</button></span></div>
 <div class="field"><span>Theme</span><span class="seg" data-theme><button data-t="dark">Dark</button><button data-t="light">Light</button></span></div><button class="sub" id="restart">Restart</button><button class="sub fsbtn" data-fs aria-pressed="false" aria-label="Full screen" title="Full screen"></button>
@@ -345,7 +366,7 @@ html.embed .cardonly .user{margin:0}
 
 <section class="view" id="v-today">
 <div class="cap"><p class="eyebrow">Independent design study · not affiliated with Anthropic · sample content</p><h1>Today, for reference</h1><p>Desktop rebuilt from screenshots of the current app: options left, a plain-text preview box right, a pager, checkboxes for multi-select. iPhone from screenshots of the current app: the card docks over the composer and hides the chat, has no preview at all, and × folds it into the composer.</p></div>
-<div class="ctl"><div class="field"><span>Question set</span><span class="seg" id="set2"><button data-s="design">Design</button><button data-s="build">Build</button></span></div><div class="field"><span>Theme</span><span class="seg" data-theme><button data-t="dark">Dark</button><button data-t="light">Light</button></span></div><button class="sub" id="restart2">Restart</button><button class="sub fsbtn" data-fs aria-pressed="false" aria-label="Full screen" title="Full screen"></button></div>
+<div class="ctl"><div class="field"><span>Question set</span><span class="seg" id="set2"><button data-s="design">Design</button><button data-s="build">Build</button><button data-s="ship">Ship</button></span></div><div class="field"><span>Theme</span><span class="seg" data-theme><button data-t="dark">Dark</button><button data-t="light">Light</button></span></div><button class="sub" id="restart2">Restart</button><button class="sub fsbtn" data-fs aria-pressed="false" aria-label="Full screen" title="Full screen"></button></div>
 <div class="stage" id="todaystage"></div>
 </section>
 </main>
@@ -415,6 +436,28 @@ const SETS={
     {l:'Jest',d:'Wider ecosystem, slower start'},
     {l:'Node test runner',d:'No dependency, fewer features'}]},
   ]},
+
+ ship:{
+  user:'Add a settings page, deploy a preview, and answer the review on #42.',
+  ctx:'<p class="dim">Read <code>src/pages/</code>, <code>git status</code>, <code>PR #42 review</code></p><p>Four decisions before I ship. Each preview shows what that option produces.</p>',
+  qs:[
+   {kind:'tree',q:'Where should the settings page live?',opts:[
+    {l:'Feature folder',d:'Page, hook and styles together in one folder',rec:1,tr:[['','src/'],['','  pages/'],['','    Home.tsx'],['+','  settings/'],['+','    SettingsPage.tsx'],['+','    useSettings.ts'],['+','    settings.css']]},
+    {l:'By type',d:'Each file next to others of its kind',tr:[['','src/'],['','  hooks/'],['+','    useSettings.ts'],['','  pages/'],['','    Home.tsx'],['+','    Settings.tsx'],['','  styles/'],['+','    settings.css']]},
+    {l:'One file',d:'Everything in a single page file',tr:[['','src/'],['','  pages/'],['','    Home.tsx'],['+','    Settings.tsx']]}]},
+   {kind:'table',q:'Which plan should preview deploys use?',cols:['Free','Pro','Team'],rows:[['Price a month','$0','$20','$60'],['Builds a month','100','6,000','25,000'],['Build minutes','45','400','1,000'],['Seats','1','3','10']],opts:[
+    {l:'Pro',d:'Room for a preview on every push',rec:1,ci:1},
+    {l:'Free',d:'Enough for a few previews a week',ci:0},
+    {l:'Team',d:'Seats for reviewers, three times the price',ci:2}]},
+   {kind:'commits',q:'How should I split these changes into commits?',opts:[
+    {l:'By feature',d:'One commit per change, each easy to revert',rec:1,cm:[['Add settings page',['src/settings/SettingsPage.tsx','src/settings/useSettings.ts','src/settings/settings.css']],['Link settings from the header',['components/Header.tsx']],['Deploy previews on every push',['.github/workflows/preview.yml']]]},
+    {l:'One commit',d:'Everything together',cm:[['Add settings page, header link and preview deploys',['src/settings/SettingsPage.tsx','src/settings/useSettings.ts','src/settings/settings.css','components/Header.tsx','.github/workflows/preview.yml']]]},
+    {l:'Code, then config',d:'App code in one, deploy setup in another',cm:[['Add settings page and header link',['src/settings/SettingsPage.tsx','src/settings/useSettings.ts','src/settings/settings.css','components/Header.tsx']],['Deploy previews on every push',['.github/workflows/preview.yml']]]}]},
+   {kind:'draft',q:'Post this reply to the review on #42?',at:'components/Header.tsx line 18',opts:[
+    {l:'Post as written',d:'Answers both review points',rec:1,body:['Good catch on the hard-coded link. It reads the route from the router now, so the header follows the settings page if it moves.','I kept the icon at 20px to match the other header buttons. Happy to change it if you want it larger.']},
+    {l:'Post a shorter reply',d:'One line per point',body:['Link now comes from the router.','Icon stays at 20px to match the other buttons.']},
+    {l:'Don\'t post',d:'Nothing goes to the pull request',none:1}]},
+  ]},
 };
 // What today's text-only preview box would hold.
 for(const s of Object.values(SETS))for(const q of s.qs)for(const o of q.opts){
@@ -424,8 +467,12 @@ for(const s of Object.values(SETS))for(const q of s.qs)for(const o of q.opts){
  if(q.kind==='copy')o.t=o.s;
  if(q.kind==='value')o.t=`CRIT_MULT = ${o.v}`;
  if(q.kind==='code')o.t=o.diff.filter(r=>r[0]!=='h').map(r=>r[0]+' '+r[1].trim()).join('\n');
+ if(q.kind==='tree')o.t=o.tr.filter(r=>r[0]).map(r=>r[1].trim()).join(', ');
+ if(q.kind==='table')o.t=q.rows.map(r=>r[0]+': '+r[o.ci+1]).join(', ');
+ if(q.kind==='commits')o.t=o.cm.map(c=>c[0]).join('; ');
+ if(q.kind==='draft')o.t=o.none?'Nothing posted':o.body.join(' ');
 }
-const KIND_NAME={visual:'Visual → motion',colour:'Colour → applied',layout:'Layout → wireframe',copy:'Wording → in place',pages:'Multi-select → what it covers',value:'Number → old vs new',code:'Code → diff',plain:'No preview'};
+const KIND_NAME={visual:'Visual → motion',colour:'Colour → applied',layout:'Layout → wireframe',copy:'Wording → in place',pages:'Multi-select → what it covers',value:'Number → old vs new',code:'Code → diff',tree:'Structure → file tree',table:'Compare → table',commits:'Commits → messages and files',draft:'Outgoing text → the draft',plain:'No preview'};
 
 const NARROW=matchMedia('(max-width:700px)');
 let set='design',dev=NARROW.matches?'phone':'desktop',lay='split';
@@ -471,6 +518,11 @@ function preview(o,q,small){
   if(small)return `<div class="chip">${old}→<b>${nw}</b> dmg</div>${bars}`;
   return `<div class="cmp"><div><div class="k">Now</div><div class="v">×${q.base}</div></div><div class="ar">→</div><div><div class="k">${same?'Unchanged':'This option'}</div><div class="v${same?'':' new'}">×${o.v}</div></div></div>
    <div class="eff"><span class="k">Late-game crit</span><span class="n">${old} dmg</span><span class="n" style="color:${same?'inherit':'var(--addk)'}">${nw} dmg${same?'':` (+${nw-old})`}</span></div>${bars}`}
+ case 'tree':return `<div class="tree">${o.tr.map(([t,x])=>`<div class="${t?'n':''}"><span>${esc(x)}</span>${t&&!small?'<em>new</em>':''}</div>`).join('')}</div>`;
+ case 'table':{if(small)return `<div class="tbl"><table>${q.rows.map(r=>`<tr><th>${esc(r[0])}</th><td class="on">${esc(r[o.ci+1])}</td></tr>`).join('')}</table></div>`;
+  return `<div class="tbl"><table><tr><th></th>${q.cols.map((c,i)=>`<td class="hd${i===o.ci?' on':''}">${esc(c)}</td>`).join('')}</tr>${q.rows.map(r=>`<tr><th>${esc(r[0])}</th>${r.slice(1).map((v,i)=>`<td class="${i===o.ci?'on':''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`}
+ case 'commits':return `<div class="cms">${o.cm.map((c,i)=>`<div class="cm"><b><span>${i+1}</span>${esc(c[0])}</b>${c[1].map(f=>`<code>${esc(f)}</code>`).join('')}</div>`).join('')}</div>`;
+ case 'draft':return o.none?`<div class="drf none">Nothing is posted. The review stays open on #42.</div>`:`<div class="drf"><div class="dh"><i></i><b>you</b><span>on ${esc(q.at)}</span></div>${o.body.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`;
  case 'code':return `<div class="diff">${o.diff.map(([t,x])=>`<div class="${t=='+'?'a':t=='-'?'d':t=='h'?'h':''}">${t=='h'?'':t+' '}${esc(x)}</div>`).join('')}</div>`;
  }
  return '';
@@ -663,8 +715,12 @@ const WHY={
  layout:'<li>Now and the option as wireframes.</li>',
  copy:'<li>The message as it would appear, plus a word diff from the current text.</li>',
  pages:'<li>Checkboxes as today; the box shows which pages the selection covers.</li>',
- value:'<li>The change sits under the option: <code>×2 → ×3</code>. The box shows now vs Claude\'s suggestion and what it means in play.</li>',
+ value:'<li>The change sits under the option: <code>×2 → ×3</code>. The box shows now vs this option and what it means in play.</li>',
  code:'<li>Only a code question shows code, as a diff.</li>',
+ tree:'<li>The files each option creates, marked new, inside the folders that exist.</li>',
+ table:'<li>Only the facts that differ, with this option\'s column marked.</li>',
+ commits:'<li>Each commit\'s message and the files in it.</li>',
+ draft:'<li>The reply as it would be posted, wrapped and readable, before anything is sent.</li>',
  plain:'<li>Some questions need no preview; the card drops the box and the list takes the full width.</li>',
 };
 const COMMON=`<h2>Same on every question</h2><ul><li>Pager, Skip, Next and Send all as today.</li><li>On the phone the card sits in the conversation instead of docking over it, and, as today, the composer only comes back when × folds the card into it, with the \"waiting for your answer\" banner (<a href="https://github.com/anthropics/claude-code/issues/114846">#114846</a>); a first tap previews, so a stray tap doesn't answer (<a href="https://github.com/anthropics/claude-code/issues/111553">#111553</a>).</li></ul>`;
@@ -710,7 +766,7 @@ setTheme('dark');
 document.addEventListener('scroll',e=>{const t=e.target;if(!(t instanceof Element)||!t.closest('.ips'))return;t.classList.add('scrolling');clearTimeout(t._sc);t._sc=setTimeout(()=>t.classList.remove('scrolling'),900)},true);
 function route(){const h=location.hash.slice(1)||'redesign';$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));$$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h));st=fresh();h==='today'?drawToday():draw();fit()}
 if(EMBED){
- tset=EMB.get('set')==='build'?'build':'design';setTheme(EMB.get('theme')==='light'?'light':'dark');
+ tset=['build','ship'].includes(EMB.get('set'))?EMB.get('set'):'design';setTheme(EMB.get('theme')==='light'?'light':'dark');
  $('#v-today').classList.add('on');st=fresh();drawToday();
  // The page that frames this sends its theme as it changes.
  addEventListener('message',e=>{const t=e.data&&e.data.qcTheme;if(t==='light'||t==='dark'){setTheme(t);embedHeight()}});
