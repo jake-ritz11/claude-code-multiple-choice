@@ -309,7 +309,7 @@ html.fs .view.on .row{flex:none}
 .ipgo:disabled{background:var(--ipdis);color:var(--ipdistx);cursor:default}
 .ipcard .box{background:var(--ipbox);border-radius:14px;margin:6px 0 4px}
 .ipcard .chip{font-size:12.5px}
-.ipcard .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin:6px 0 4px}
+.ipcard .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:3px;gap:8px;padding:3px;margin:3px -3px 1px}
 .ipcard .strip figure{flex:0 0 72%;scroll-snap-align:start}
 .ipcard .strip figure .box{margin:0}
 .ipcard .strip figure.f .box{outline:2px solid #8a8a8a}
@@ -689,18 +689,29 @@ function ipwire(root,S,today,redraw){
  on('#ipcard [data-x]',()=>{st.collapsed=true;redraw()});
  on('[data-show]',()=>{st.collapsed=false;redraw()});
 }
+// Each tap re-renders the card, which replaces every scrolling part. Within one question they keep their place,
+// and the preview strip brings the picked option's preview into view; a new question starts from the latest message.
+const SCROLLERS=['.transcript','.ipchat','.ipbody','.strip'];
+const grab=root=>{const m={};for(const sel of SCROLLERS){const e=root.querySelector(sel);if(e)m[sel]=[e.scrollLeft,e.scrollTop]}return m};
+const settle=(root,key,saved)=>{
+ const same=settle.k[root.id]===key;settle.k[root.id]=key;
+ if(same)for(const [sel,[l,t]] of Object.entries(saved)){const e=root.querySelector(sel);if(e){e.scrollLeft=l;e.scrollTop=t}}
+ else for(const sel of ['.transcript','.ipchat']){const e=root.querySelector(sel);if(e)e.scrollTop=e.scrollHeight}
+ const sp=root.querySelector('.ipcard .strip'),f=sp&&sp.querySelector('figure.f');
+ if(f){const left=sp.scrollLeft+f.getBoundingClientRect().left-sp.getBoundingClientRect().left-3;sp.scrollTo({left,behavior:same?'smooth':'auto'})}
+};
+settle.k={};
 function draw(){
- const S=SETS[set],phone=dev==='phone';
+ const S=SETS[set],phone=dev==='phone',saved=grab($('#stage')),key=[set,st.i,dev,lay,!!st.sent,!!st.collapsed].join('|');
  if(phone){
   $('#stage').innerHTML=ipscreen(S,false);
   if(!st.sent)ipwire($('#stage'),S,false,draw);
-  const c=$('#stage .ipchat');c.scrollTop=c.scrollHeight;
  }else{
   const after=st.sent?`<div class="user">${st.sent}</div>`:need+cardHTML(S,false,false);
   $('#stage').innerHTML=`<p class="fitnote">Desktop view, scaled to fit this screen. Open the page on a computer to use it.</p><div class="win"><div class="transcript"><div class="user">${esc(S.user)}</div>${S.ctx}${after}</div>${composer()}</div>`;
   if(!st.sent)wire($('#stage'),S,false,draw);
-  const sc=$('#stage .transcript');sc.scrollTop=sc.scrollHeight;
  }
+ settle($('#stage'),key,saved);
  const q=S.qs[st.i];
  $('#why').innerHTML=LAYWHY[lay]+`<h2>This question: ${KIND_NAME[q.kind]||q.kn}</h2><ul>${WHY[q.kind]||'<li>'+q.why+'</li>'}</ul>`+COMMON;
  $('#set').value=set;
@@ -750,16 +761,16 @@ addEventListener('keydown',e=>{
 /* today */
 let tset='design';
 function drawToday(){
- const S=SETS[tset];
+ const S=SETS[tset],saved=grab($('#todaystage')),key=[tset,st.i,!!st.sent,!!st.collapsed].join('|');
  const after=st.sent?`<div class="user">${st.sent}</div>`:need+cardHTML(S,false,true);
  if(EMBED==='card'){$('#todaystage').innerHTML=`<div class="cardonly">${st.sent?`<div class="user">${st.sent}</div>`:cardHTML(S,false,true)}</div>`;
-  if(!st.sent)wire($('#todaystage .cardonly'),S,false,drawToday);fit();embedHeight();return}
+  if(!st.sent)wire($('#todaystage .cardonly'),S,false,drawToday);settle($('#todaystage'),key,saved);fit();embedHeight();return}
  if(EMBED){$('#todaystage').innerHTML=EMBED==='phone'?`<div id="todayphone">${ipscreen(S,true)}</div>`:`<div class="win"><div class="transcript"><div class="user">${esc(S.user)}</div>${S.ctx}${after}</div>${composer()}</div>`;
   if(!st.sent){if(EMBED==='phone')ipwire($('#todayphone'),S,true,drawToday);else wire($('#todaystage .win'),S,false,drawToday)}
-  const t=$('#todaystage .transcript');if(t)t.scrollTop=t.scrollHeight;fit();embedHeight();return}
+  settle($('#todaystage'),key,saved);fit();embedHeight();return}
  $('#todaystage').innerHTML=`<p class="fitnote">Desktop view, scaled to fit this screen. Open the page on a computer to use it.</p><div class="win" style="height:868px"><div class="transcript"><div class="user">${esc(S.user)}</div>${S.ctx}${after}</div>${composer()}</div><div id="todayphone" style="display:contents">${ipscreen(S,true)}</div>`;
  if(!st.sent){wire($('#todaystage .win'),S,false,drawToday);ipwire($('#todayphone'),S,true,drawToday)}
- const sc=$('#todaystage .transcript');sc.scrollTop=sc.scrollHeight;
+ settle($('#todaystage'),key,saved);
  $('#set2').value=tset;
 }
 $('#set2').onchange=e=>{tset=e.target.value;st=fresh();drawToday()};
