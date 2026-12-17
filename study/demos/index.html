@@ -83,7 +83,12 @@ main{padding:0 0 80px}
 /* the question card */
 .card{background:var(--card);border:1px solid var(--cardb);border-radius:16px;padding:16px 10px 10px;outline:none}
 .card.nopv{max-width:62%}
-.card:focus-within,.card.ring{border-color:var(--ring)}
+.card.ring{border-color:var(--ring)}
+/* Typing your own answer brings up a clay submit key at the end of the row; the card's border stays as it is. */
+.osend{flex:none;width:28px;height:28px;border:0;border-radius:7px;background:#b96747;display:grid;place-items:center;cursor:pointer;margin:-2px -2px -2px 0}
+.else .ot:has(input){display:flex;flex-direction:row;align-items:center;gap:10px}
+.osend[hidden]{display:none}
+.osend svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .card h2{font-size:15px;font-weight:400;margin:0 6px 12px;line-height:1.35}
 .opt{display:flex;gap:12px;align-items:flex-start;padding:8px 10px;border-radius:10px;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0}
 .opt.f{background:var(--rowf)}
@@ -459,7 +464,7 @@ function opt(o,i,q,today,extra=''){
 function elseRow(q){
  const i=q.opts.length,a=st.ans[st.i];
  const m=q.multi?`<span class="cbx${typeof a==='string'?' on':''}"></span>`:`<span class="bd">${L[i]}</span>`;
- return `<div class="opt else${st.other?' f':''}" data-else>${m}<span class="ot">${st.other?`<input placeholder="Something else" aria-label="Your own answer" value="${typeof a==='string'?esc(a):''}">`:`<span class="ol">${typeof a==='string'?esc(a):'Something else'}</span>`}</span>${!q.multi&&typeof a==='string'?'<span class="ck on" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>':''}</div>`;
+ return `<div class="opt else${st.other?' f':''}" data-else>${m}<span class="ot">${st.other?`<input placeholder="Something else" aria-label="Your own answer" value="${typeof a==='string'?esc(a):''}">${q.multi?'':`<button class="osend" aria-label="Submit your answer"${typeof a==='string'&&a?'':' hidden'}>${ICON.ret}</button>`}`:`<span class="ol">${typeof a==='string'?esc(a):'Something else'}</span>`}</span>${!q.multi&&typeof a==='string'?'<span class="ck on" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>':''}</div>`;
 }
 function body(q,phone,today){
  const o=q.opts[st.focus]||q.opts[0];
@@ -520,6 +525,8 @@ function wire(root,S,phone,redraw){
  if(el)el.onclick=()=>{if(!st.other){const host=el.closest('#stage,#todaystage');st.other=true;redraw();host?.querySelector('[data-else] input')?.focus()}};
  const inp=root.querySelector('[data-else] input');
  if(inp&&q.multi)inp.oninput=()=>{const a=(st.ans[st.i]||[]).filter(x=>typeof x!=='string');if(inp.value)a.push(inp.value);st.ans[st.i]=a;root.querySelector('[data-else] .cbx').classList.toggle('on',!!inp.value);const c=root.querySelector('.cfoot .cnt');if(c)c.textContent=a.length+' selected';const b=root.querySelector('[data-send],[data-next]');if(b)b.disabled=!a.length};
+ const os=root.querySelector('[data-else] .osend');
+ if(inp&&os){inp.addEventListener('input',()=>{os.hidden=!inp.value});os.onclick=e=>{e.stopPropagation();inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}))}}
  if(inp)inp.onkeydown=e=>{if(e.key==='Enter'&&inp.value){
   if(q.multi){const a=(st.ans[st.i]||[]).filter(x=>typeof x!=='string');a.push(inp.value);st.ans[st.i]=a;st.other=false;redraw()}
   else{st.ans[st.i]=inp.value;st.other=false;redraw();if(st.i<qs.length-1)setTimeout(()=>go(st.i+1),380)}}};
