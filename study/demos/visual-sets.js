@@ -232,17 +232,18 @@ const arrow = (x1, y1, x2, y2, label) => `<line x1="${x1}" y1="${y1}" x2="${x2}"
 const defs = `<defs><marker id="vxa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="${P.sub}"/></marker></defs>`;
 const diagram = (k) => {
   let s;
-  if (k === 'cache') s = box(4, 30, 56, 'App') + arrow(60, 43, 96, 43) + box(98, 30, 62, 'Cache', 1) + arrow(160, 43, 196, 43, 'miss') + box(198, 30, 56, 'API') + `<text x="129" y="76" font-size="9.5" text-anchor="middle" fill="${P.c}">hit: about 5 ms</text>`;
-  else if (k === 'edge') s = box(4, 30, 56, 'App') + arrow(60, 43, 96, 43) + box(98, 30, 62, 'Edge fn', 1) + arrow(160, 43, 196, 43) + box(198, 30, 56, 'API') + `<text x="129" y="76" font-size="9.5" text-anchor="middle" fill="${P.sub}">runs near the user, adds a hop</text>`;
-  else s = box(4, 30, 56, 'App') + arrow(60, 43, 196, 43, 'every request') + box(198, 30, 56, 'API') + `<text x="129" y="76" font-size="9.5" text-anchor="middle" fill="${P.b}">about 180 ms each time</text>`;
+  if (k === 'cache') s = box(4, 30, 56, 'App') + arrow(62, 43, 96, 43) + box(98, 30, 62, 'Cache', 1) + arrow(162, 43, 196, 43, 'miss') + box(198, 30, 56, 'API') + `<text x="129" y="76" font-size="9.5" text-anchor="middle" fill="${P.c}">hit: about 5 ms</text>`;
+  else if (k === 'edge') s = box(4, 30, 56, 'App') + arrow(62, 43, 96, 43) + box(98, 30, 62, 'Edge fn', 1) + arrow(162, 43, 196, 43) + box(198, 30, 56, 'API') + `<text x="129" y="76" font-size="9.5" text-anchor="middle" fill="${P.sub}">runs near the user, adds a hop</text>`;
+  else s = box(4, 30, 56, 'App') + arrow(62, 43, 196, 43, 'every request') + box(198, 30, 56, 'API') + `<text x="129" y="76" font-size="9.5" text-anchor="middle" fill="${P.b}">about 180 ms each time</text>`;
   return vx(`<svg viewBox="0 0 258 86">${defs}${s}</svg>`);
 };
 const tree = (where) => {
   const n = (x, y, l, k) => box(x, y, 64, l, where === k);
   const e = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${P.line}" stroke-width="1.3"/>`;
-  const s = n(97, 4, 'App', 'store') + e(129, 30, 61, 50) + e(129, 30, 197, 50) + n(29, 50, 'Header', 'none') + n(165, 50, where === 'ctx' ? 'Provider' : 'Projects', 'ctx') + e(197, 76, 165, 96) + e(197, 76, 229, 96) + n(133, 96, 'Card', 'local') + n(197, 96, 'Filter', 'local');
+  // Lines first, so every box sits on top of the lines that meet it.
+  const s = e(131, 32, 52, 52) + e(131, 32, 182, 52) + e(182, 78, 142, 98) + e(182, 78, 222, 98) + n(99, 6, 'App', 'store') + n(20, 52, 'Header', 'none') + n(150, 52, where === 'ctx' ? 'Provider' : 'Projects', 'ctx') + n(110, 98, 'Card', 'local') + n(190, 98, 'Filter', 'local');
   const note = { local: 'Each component keeps its own; passed down by props', ctx: 'One provider above the cards; any child can read it', store: 'A global store at the top; read from anywhere' }[where];
-  return vx(`<svg viewBox="0 0 262 126">${s}</svg><span class="s"><i style="display:inline-block;width:8px;height:8px;background:#e3e9fd;border:1px solid ${P.a};border-radius:2px"></i> holds the filter state · ${note}</span>`);
+  return vx(`<svg viewBox="0 0 262 130">${s}</svg><span class="s">${note}</span><span class="s row" style="gap:5px"><i style="width:10px;height:10px;flex:none;background:#e3e9fd;border:1px solid ${P.a};border-radius:2px"></i>Holds the filter state</span>`);
 };
 const timeline = (k) => {
   const reqs = k === 'par' ? [[0, 120], [0, 160], [0, 90]] : k === 'wf' ? [[0, 120], [120, 160], [280, 90]] : [[-140, 120], [-140, 160], [0, 90]];
@@ -292,7 +293,7 @@ const loading = (k) => {
   return vx(card('<span class="s" style="text-align:center">(blank until loaded)</span>') + '<span class="s">Nothing shows, then everything pops in</span>');
 };
 const menuOpen = (ms, id) => { const f = Math.max(1, Math.round((ms / 1800) * 100)); return vx(`<style>@keyframes vxo${id}{0%{transform:scaleY(0);opacity:0}${f}%{transform:scaleY(1);opacity:1}70%{transform:scaleY(1);opacity:1}${Math.min(99, 70 + f)}%,100%{transform:scaleY(0);opacity:0}}</style><div style="height:96px;position:relative"><span class="btn" style="background:#ece8dd;color:${P.ink}">Menu ▾</span><div style="position:absolute;top:30px;left:0;width:60%;background:#fff;border:1px solid ${P.line};border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:5px;transform-origin:top;animation:vxo${id} 1.8s ${EASE.out} infinite">${lines(3)}</div></div><span class="s">opens in ${ms} ms</span>`); };
-const toast = (k) => vx(`<div style="height:86px;position:relative;overflow:hidden;border:1px solid ${P.line};border-radius:6px;background:#fff">${lines(2)}<div style="position:absolute;left:50%;bottom:8px;margin-left:-70px;width:140px;background:#1f1e1d;color:#fff;border-radius:6px;padding:6px 9px;font-size:11px;animation:${k === 'up' ? 'vxup' : k === 'fade' ? 'vxfade' : k === 'pop' ? 'vxpop' : 'none'} 2.4s ${EASE.out} infinite">Project saved</div></div>`, 'padding:8px');
+const toast = (k) => vx(`<div style="height:120px;position:relative;overflow:hidden;border:1px solid ${P.line};border-radius:6px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:7px"><div class="ph" style="height:9px;width:45%"></div>${lines(3, [90, 80, 60])}<div style="position:absolute;left:50%;bottom:8px;margin-left:-70px;width:140px;background:#1f1e1d;color:#fff;border-radius:6px;padding:6px 9px;font-size:11px;animation:${k === 'up' ? 'vxup' : k === 'fade' ? 'vxfade' : k === 'pop' ? 'vxpop' : 'none'} 2.4s ${EASE.out} infinite">Project saved</div></div>`, 'padding:8px');
 const motion = {
   label: 'Motion',
   user: 'Add some life to the menus and loading states.',
