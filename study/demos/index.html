@@ -283,6 +283,15 @@ main{padding:0 0 80px}
 .th-dark{--ipscroll:rgba(255,255,255,.45)}.th-light{--ipscroll:rgba(0,0,0,.35)}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f1e1d;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
+/* embed: one device of the Today view, sized by the frame that holds it */
+html.embed,html.embed body{background:transparent;overflow:hidden;scrollbar-gutter:auto}
+html.embed header,html.embed .cap,html.embed .ctl,html.embed .fitnote,html.embed .toast{display:none!important}
+html.embed main{padding:0;width:100%;max-width:none}
+html.embed #v-today{display:block}
+html.embed .stage{min-height:0!important;padding:0!important;border:0;border-radius:0;background:none;display:block}
+html.embed .win{flex:none!important;width:820px!important;max-width:none!important;height:620px!important;zoom:var(--fitw);pointer-events:auto;box-shadow:none}
+html.embed .ip{zoom:var(--fitp);box-shadow:none;pointer-events:auto}
+html.embed .transcript{scrollbar-width:none}
 </style>
 </head>
 <body>
@@ -390,9 +399,11 @@ const KIND_NAME={visual:'Visual → motion',colour:'Colour → applied',layout:'
 const NARROW=matchMedia('(max-width:700px)');
 let set='design',dev=NARROW.matches?'phone':'desktop',lay='split';
 // Scale factors for the desktop window (drawn 820px wide) and the phone (414px) to the room the page has.
-const fit=()=>{const s=document.querySelector('.view.on .stage');if(!s)return;const cs=getComputedStyle(s);const w=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);document.documentElement.style.setProperty('--fitw',Math.min(1,w/820).toFixed(3));document.documentElement.style.setProperty('--fitp',Math.min(1,w/414).toFixed(3))};
+const fit=()=>{const s=document.querySelector('.view.on .stage');if(!s)return;const cs=getComputedStyle(s);const w=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const cap=EMBED?Infinity:1;document.documentElement.style.setProperty('--fitw',Math.min(cap,w/820).toFixed(3));document.documentElement.style.setProperty('--fitp',Math.min(cap,w/414).toFixed(3))};
 addEventListener('resize',fit);
-const fresh=()=>({i:0,focus:0,ans:{},other:false});
+const EMB=new URLSearchParams(location.search);const EMBED=EMB.get('embed');const EQ=Math.max(0,parseInt(EMB.get('q')||'0',10)||0);
+if(EMBED)document.documentElement.classList.add('embed');
+const fresh=()=>({i:EMBED?EQ:0,focus:0,ans:{},other:false});
 let st=fresh();
 
 function chip(o,q){
@@ -636,6 +647,9 @@ let tset='design';
 function drawToday(){
  const S=SETS[tset];
  const after=st.sent?`<div class="user">${st.sent}</div>`:need+cardHTML(S,false,true);
+ if(EMBED){$('#todaystage').innerHTML=EMBED==='phone'?`<div id="todayphone">${ipscreen(S,true)}</div>`:`<div class="win"><div class="transcript"><div class="user">${esc(S.user)}</div>${S.ctx}${after}</div>${composer()}</div>`;
+  if(!st.sent){if(EMBED==='phone')ipwire($('#todayphone'),S,true,drawToday);else wire($('#todaystage .win'),S,false,drawToday)}
+  const t=$('#todaystage .transcript');if(t)t.scrollTop=t.scrollHeight;fit();return}
  $('#todaystage').innerHTML=`<p class="fitnote">Desktop view, scaled to fit this screen. Open the page on a computer to use it.</p><div class="win" style="height:868px"><div class="transcript"><div class="user">${esc(S.user)}</div>${S.ctx}${after}</div>${composer()}</div><div id="todayphone" style="display:contents">${ipscreen(S,true)}</div>`;
  if(!st.sent){wire($('#todaystage .win'),S,false,drawToday);ipwire($('#todayphone'),S,true,drawToday)}
  const sc=$('#todaystage .transcript');sc.scrollTop=sc.scrollHeight;
@@ -644,14 +658,18 @@ function drawToday(){
 $$('#set2 button').forEach(b=>b.onclick=()=>{tset=b.dataset.s;st=fresh();drawToday()});
 $('#restart2').onclick=()=>{st=fresh();drawToday()};
 
-const setTheme=t=>{const m=$('main');m.classList.remove('th-dark','th-light');m.classList.add('th-'+t);$$('[data-theme] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))};
+const setTheme=t=>{if(EMBED)document.documentElement.style.colorScheme=t;const m=$('main');m.classList.remove('th-dark','th-light');m.classList.add('th-'+t);$$('[data-theme] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))};
 $$('[data-theme] button').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
 setTheme('dark');
 // Show the phone scroll indicator only while a scroll is happening, as iOS does.
 document.addEventListener('scroll',e=>{const t=e.target;if(!(t instanceof Element)||!t.closest('.ips'))return;t.classList.add('scrolling');clearTimeout(t._sc);t._sc=setTimeout(()=>t.classList.remove('scrolling'),900)},true);
 function route(){const h=location.hash.slice(1)||'redesign';$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));$$('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h));st=fresh();h==='today'?drawToday():draw();fit()}
-fit();addEventListener('hashchange',route);
-route();
+if(EMBED){
+ tset=EMB.get('set')==='build'?'build':'design';setTheme(EMB.get('theme')==='light'?'light':'dark');
+ $('#v-today').classList.add('on');st=fresh();drawToday();
+ // The page that frames this sends its theme as it changes.
+ addEventListener('message',e=>{const t=e.data&&e.data.qcTheme;if(t==='light'||t==='dark')setTheme(t)});
+}else{fit();addEventListener('hashchange',route);route()}
 }
 </script>
 </body>
