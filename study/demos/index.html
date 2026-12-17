@@ -44,6 +44,10 @@ main{padding:0 0 80px}
 .stage{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;min-height:926px;border:1px solid var(--line);border-radius:var(--radius);background:radial-gradient(var(--dot) .8px,transparent .86px) center/16px 16px,var(--stage)}
 #todaystage{flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:28px}
 .stage>.win{width:100%}
+/* Fit both ways, shrink only: the window and phone scale down so the whole stage fits under the sticky header. */
+.stage{min-height:calc(926px*var(--fht,1))}
+#stage .win{zoom:var(--fhw,1)}
+#todaystage .win,.ip{zoom:var(--fht,1)}
 .notes{flex:0 0 300px;font-size:14px;color:var(--sub);padding-top:4px}
 .notes h2{font-size:15px;font-weight:600;letter-spacing:-.02em;color:var(--ink);margin:0 0 8px}
 .notes ul{margin:0 0 22px;padding-left:18px}.notes li{margin-bottom:6px}
@@ -412,7 +416,7 @@ const KIND_NAME={visual:'Visual → motion',colour:'Colour → applied',layout:'
 const NARROW=matchMedia('(max-width:700px)');
 let set='design',dev=NARROW.matches?'phone':'desktop',lay='split';
 // Scale factors for the desktop window (drawn 820px wide) and the phone (414px) to the room the page has.
-const fit=()=>{const s=document.querySelector('.view.on .stage');if(!s)return;const cs=getComputedStyle(s);const w=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const cap=EMBED?Infinity:1;document.documentElement.style.setProperty('--fitc',(w/720).toFixed(3));document.documentElement.style.setProperty('--fitw',Math.min(cap,w/820).toFixed(3));document.documentElement.style.setProperty('--fitp',Math.min(cap,w/414).toFixed(3))};
+const fit=()=>{const s=document.querySelector('.view.on .stage');if(!s)return;if(!EMBED){const hd=document.querySelector('header'),av=innerHeight-(hd?hd.offsetHeight:0)-24-56,R=document.documentElement.style;R.setProperty('--fhw',Math.min(1,av/820).toFixed(3));R.setProperty('--fht',Math.min(1,av/868).toFixed(3))}const cs=getComputedStyle(s);const w=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const cap=EMBED?Infinity:1;document.documentElement.style.setProperty('--fitc',(w/720).toFixed(3));document.documentElement.style.setProperty('--fitw',Math.min(cap,w/820).toFixed(3));document.documentElement.style.setProperty('--fitp',Math.min(cap,w/414).toFixed(3))};
 addEventListener('resize',fit);
 const EMB=new URLSearchParams(location.search);const EMBED=EMB.get('embed');const EQ=Math.max(0,parseInt(EMB.get('q')||'0',10)||0);
 if(EMBED)document.documentElement.classList.add('embed');
