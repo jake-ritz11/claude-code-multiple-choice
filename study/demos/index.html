@@ -51,9 +51,9 @@ main{padding:0 0 80px}
 .fsbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.fs{overflow:hidden}
 html.fs header,html.fs .view.on .cap,html.fs .notes,html.fs .fitnote{display:none!important}
-html.fs .view.on{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding:12px 16px;overflow:auto}
-html.fs .view.on .row{flex:1;min-height:0}
-html.fs .view.on .stage{flex:1;min-height:0!important}
+html.fs .view.on{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;justify-content:safe center;align-items:center;padding:24px;overflow:auto}
+html.fs .view.on>*{width:min(100%,1240px)}
+html.fs .view.on .row{flex:none}
 @media(max-width:700px){html.fs .view.on .fsbtn{position:absolute;top:12px;right:16px;margin:0}html.fs .view.on .ctl{position:relative}}
 /* Desktop: the toggles and the stage fit on one screen together; labels sit beside their controls to keep the bar slim. */
 @media(min-width:701px){
@@ -430,7 +430,7 @@ const KIND_NAME={visual:'Visual → motion',colour:'Colour → applied',layout:'
 const NARROW=matchMedia('(max-width:700px)');
 let set='design',dev=NARROW.matches?'phone':'desktop',lay='split';
 // Scale factors for the desktop window (drawn 820px wide) and the phone (414px) to the room the page has.
-const fit=()=>{const s=document.querySelector('.view.on .stage');if(!s)return;const FS=document.documentElement.classList.contains('fs');let avf=Infinity;if(!EMBED){const hd=FS?null:document.querySelector('header'),ct=s.closest('.view')?.querySelector('.ctl'),cb=ct?ct.getBoundingClientRect().height+12:0,av=innerHeight-(hd?hd.offsetHeight:0)-cb-(FS?24:32)-56,R=document.documentElement.style;if(FS)avf=av;R.setProperty('--fhw',Math.min(1,av/820).toFixed(3));R.setProperty('--fht',Math.min(1,av/868).toFixed(3))}const cs=getComputedStyle(s);const w=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const cap=EMBED?Infinity:1;document.documentElement.style.setProperty('--fitc',(w/720).toFixed(3));document.documentElement.style.setProperty('--fitw',Math.min(cap,w/820,avf/820).toFixed(3));document.documentElement.style.setProperty('--fitp',Math.min(cap,w/414,avf/868).toFixed(3))};
+const fit=()=>{const s=document.querySelector('.view.on .stage');if(!s)return;const FS=document.documentElement.classList.contains('fs');let avf=Infinity;if(!EMBED){const hd=FS?null:document.querySelector('header'),ct=s.closest('.view')?.querySelector('.ctl'),cb=ct?ct.getBoundingClientRect().height+12:0,av=innerHeight-(hd?hd.offsetHeight:0)-cb-(FS?48:32)-56,R=document.documentElement.style;if(FS)avf=av;R.setProperty('--fhw',Math.min(1,av/820).toFixed(3));R.setProperty('--fht',Math.min(1,av/868).toFixed(3))}const cs=getComputedStyle(s);const w=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const cap=EMBED?Infinity:1;document.documentElement.style.setProperty('--fitc',(w/720).toFixed(3));document.documentElement.style.setProperty('--fitw',Math.min(cap,w/820,avf/820).toFixed(3));document.documentElement.style.setProperty('--fitp',Math.min(cap,w/414,avf/868).toFixed(3))};
 const FSI={on:'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',off:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 const fsSet=on=>{document.documentElement.classList.toggle('fs',on);document.querySelectorAll('[data-fs]').forEach(b=>{b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Exit full screen':'Full screen');b.title=on?'Exit full screen':'Full screen';b.innerHTML=on?FSI.off:FSI.on});fit()};
 document.querySelectorAll('[data-fs]').forEach(b=>{b.innerHTML=FSI.on;b.onclick=()=>{const on=!document.documentElement.classList.contains('fs');fsSet(on);
