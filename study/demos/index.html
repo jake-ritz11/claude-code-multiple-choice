@@ -46,12 +46,8 @@ main{padding:0 0 80px}
 .stage>.win{width:100%}
 /* Fit both ways, shrink only: the window and phone scale down so the whole stage fits under the sticky header. */
 @media(min-width:701px){.stage{min-height:calc(926px*var(--fht,1))}#stage .win{zoom:var(--fhw,1)}#todaystage .win,.ip{zoom:var(--fht,1)}}
-/* Compact page on desktop: title and intro share one band, labels sit beside their controls, so the stage fits in the first screen. */
+/* Desktop: the toggles and the stage fit on one screen together; labels sit beside their controls to keep the bar slim. */
 @media(min-width:701px){
- .cap{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);column-gap:40px;align-items:end;max-width:none;padding:18px 0 14px}
- .cap .eyebrow{grid-column:1;font-size:11px}
- .cap h1{grid-column:1;font-size:24px;letter-spacing:-.04em;margin:4px 0 0;white-space:nowrap}
- .cap p:not(.eyebrow){grid-column:2;grid-row:1/3;font-size:14px;line-height:1.45;margin:0;max-width:640px}
  .ctl{margin:0 0 12px;gap:10px 20px;align-items:center}
  .field{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--sub)}
  .seg{padding:3px}.seg button{min-height:26px;padding:3px 11px;font-size:13px}
@@ -425,7 +421,7 @@ const KIND_NAME={visual:'Visual → motion',colour:'Colour → applied',layout:'
 const NARROW=matchMedia('(max-width:700px)');
 let set='design',dev=NARROW.matches?'phone':'desktop',lay='split';
 // Scale factors for the desktop window (drawn 820px wide) and the phone (414px) to the room the page has.
-const fit=()=>{const s=document.querySelector('.view.on .stage');if(!s)return;if(!EMBED){const hd=document.querySelector('header'),top=Math.max(s.getBoundingClientRect().top+scrollY,hd?hd.offsetHeight:0),av=innerHeight-top-16-56,R=document.documentElement.style;R.setProperty('--fhw',Math.min(1,av/820).toFixed(3));R.setProperty('--fht',Math.min(1,av/868).toFixed(3))}const cs=getComputedStyle(s);const w=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const cap=EMBED?Infinity:1;document.documentElement.style.setProperty('--fitc',(w/720).toFixed(3));document.documentElement.style.setProperty('--fitw',Math.min(cap,w/820).toFixed(3));document.documentElement.style.setProperty('--fitp',Math.min(cap,w/414).toFixed(3))};
+const fit=()=>{const s=document.querySelector('.view.on .stage');if(!s)return;if(!EMBED){const hd=document.querySelector('header'),ct=s.closest('.view')?.querySelector('.ctl'),cb=ct?ct.getBoundingClientRect().height+12:0,av=innerHeight-(hd?hd.offsetHeight:0)-cb-16-16-56,R=document.documentElement.style;R.setProperty('--fhw',Math.min(1,av/820).toFixed(3));R.setProperty('--fht',Math.min(1,av/868).toFixed(3))}const cs=getComputedStyle(s);const w=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const cap=EMBED?Infinity:1;document.documentElement.style.setProperty('--fitc',(w/720).toFixed(3));document.documentElement.style.setProperty('--fitw',Math.min(cap,w/820).toFixed(3));document.documentElement.style.setProperty('--fitp',Math.min(cap,w/414).toFixed(3))};
 addEventListener('resize',fit);
 const EMB=new URLSearchParams(location.search);const EMBED=EMB.get('embed');const EQ=Math.max(0,parseInt(EMB.get('q')||'0',10)||0);
 if(EMBED)document.documentElement.classList.add('embed');
