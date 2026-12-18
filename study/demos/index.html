@@ -27,7 +27,7 @@ header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;
 .tabs a{color:var(--sub);text-decoration:none;white-space:nowrap}
 .tabs a[aria-current]{color:var(--ink);text-shadow:.25px 0}
 main{padding:0 0 80px}
-.view{display:none}.view.on{display:block}
+.view{display:none;container-type:inline-size}.view.on{display:block}
 .cap{padding:48px 0 28px;max-width:780px}
 .eyebrow{font:12px/1.4 var(--mono);color:var(--sub);letter-spacing:.045em;text-transform:uppercase;margin:0}
 .cap h1{font-size:clamp(32px,3.6vw,48px);line-height:1.08;letter-spacing:-.055em;font-weight:600;margin:12px 0 0;text-wrap:balance}
@@ -37,6 +37,11 @@ main{padding:0 0 80px}
 .field{display:grid;gap:6px;font-size:13px;font-weight:550;color:var(--ink)}
 .seg{display:inline-flex;gap:2px;padding:4px;background:var(--muted);border:1px solid var(--line);border-radius:10px;width:fit-content;max-width:100%}
 .setsel{font:inherit;font-size:13px;font-weight:500;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:5px 30px 5px 11px;min-height:32px;cursor:pointer;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+/* The studies' dropdown (select.js): the trigger matches the other controls; the menu grows from its corner. */
+.setbox{display:block;width:260px;max-width:100%;--shadow:0 10px 30px #0000001f,0 2px 6px #00000012;--dur:155ms}
+.setbox .pickTrigger{min-height:32px;padding:5px 9px 5px 11px;border-radius:9px;font-size:13px;font-weight:500}
+.setbox .pickText{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pickMenu{font-size:13px}
 .seg button{border:0;background:none;padding:5px 12px;min-height:30px;border-radius:7px;font-size:14px;font-weight:500;color:var(--sub);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
 .seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px #0002}
 .sub{margin-left:auto;display:inline-flex;align-items:center;min-height:40px;padding:9px 15px;border-radius:9px;background:var(--paper);border:1px solid var(--line);box-shadow:0 1px 2px #00000009;font-size:14px;font-weight:550;color:var(--ink);cursor:pointer}
@@ -72,7 +77,8 @@ html.fs .view.on .row{flex:none}
 .try{flex-basis:100%;grid-column:1/-1;width:100%;order:99;margin:0;font-size:14px;color:var(--sub)}
 html.fs .try{display:none}
 .fitnote{display:none;margin:0;font-size:14px;color:var(--sub);text-align:center;flex-basis:100%}
-@media(max-width:1100px){.row{flex-direction:column;align-items:stretch}.notes{flex:none;width:100%;max-width:640px}}
+/* The notes sit beside the stage only while the view itself has room for both (780 + 28 + 300). */
+@container (max-width:1108px){.row{flex-direction:column;align-items:stretch}.notes{flex:none;width:100%;max-width:640px}}
 @media(max-width:700px){
  .wrap{width:90%}
  .sitebar{height:60px;gap:16px}.tabs{gap:16px;font-size:14px}
@@ -92,7 +98,7 @@ html.fs .try{display:none}
 @media(max-width:480px){.mark{display:none}.tabs{margin-left:0;width:100%;justify-content:space-between}}
 /* desktop app window */
 .win{flex:1 1 780px;max-width:980px;height:820px;background:var(--win);color:var(--tx);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden}
-.transcript{flex:1;overflow:auto;padding:22px 38px 6px;font-size:14px}
+.transcript{flex:1;overflow:auto;scrollbar-gutter:stable;padding:22px 38px 6px;font-size:14px}
 .transcript p{margin:0 0 10px;color:var(--tx)}
 .transcript .dim{color:var(--tx3);font-size:13px}
 .transcript code,.card code{font:12.5px ui-monospace,monospace;background:var(--code);padding:1px 5px;border-radius:4px;color:var(--tx)}
@@ -119,7 +125,8 @@ html.fs .try{display:none}
 .cbx{flex:none;width:18px;height:18px;border-radius:4px;border:1.5px solid var(--cbxb);margin:5px 5px 0;display:grid;place-items:center}
 .cbx.on{background:var(--cb);border-color:var(--cb)}
 .cbx.on::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
-.ot{flex:1;display:flex;flex-direction:column}
+.ot{flex:1;min-width:0;display:flex;flex-direction:column}
+.user,.ipuser,.ot,.ipt{overflow-wrap:anywhere}
 .ol{font-weight:400;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .od{font-size:14px;color:var(--tx2);line-height:1.4}
 .ck{flex:none;align-self:center;width:22px;height:22px;margin:0 6px 0 10px;visibility:hidden}
@@ -277,7 +284,7 @@ html.fs .try{display:none}
 .ipwait{display:flex;align-items:center;gap:10px;padding:4px 18px 10px;font-size:15px;color:var(--iptx)}
 .ipwait i{width:13px;height:13px;border-radius:50%;background:var(--ipdot);box-shadow:0 0 0 2px var(--ipbg),0 0 0 3.5px var(--ipdot);margin:0 4px}
 .ipwait b{color:var(--ipwaittx);font-weight:400}
-.ipchat{flex:1;overflow:auto;padding:4px 16px 10px;font-size:16px;line-height:1.4}
+.ipchat{flex:1;overflow:auto;scrollbar-gutter:stable;padding:4px 16px 10px;font-size:16px;line-height:1.4}
 .ipchat p{margin:0 0 12px;color:var(--ipchat)}
 .ipchat .dim{color:var(--iptx3);font-size:14px}
 .ipchat code{font:13px ui-monospace,monospace;background:var(--ipcode);padding:1px 5px;border-radius:5px}
@@ -296,12 +303,12 @@ html.fs .try{display:none}
 .iprow .ipt{flex:1}
 .ipck{flex:none;align-self:center;width:26px;height:26px;visibility:hidden}.ipck.on{visibility:visible}
 .ipck svg{width:100%;height:100%;fill:none;stroke:var(--ipck);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.ipbody{min-height:0;overflow:auto;overscroll-behavior:contain}
+.ipbody{min-height:0;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain}
 .ipbody.scrolled{-webkit-mask-image:linear-gradient(transparent,#000 28px);mask-image:linear-gradient(transparent,#000 28px)}
 .iprd{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--iprd);margin-top:6px;display:grid;place-items:center}
 .iprd.on{background:var(--ipon);border-color:var(--ipon)}
 .iprd.on::after{content:"";width:11px;height:6px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
-.ipt{flex:1;display:flex;flex-direction:column;gap:2px}
+.ipt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .ipl{font-size:16.5px;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ipd{font-size:15.5px;color:var(--iptx2);line-height:1.35}
 .ipans{display:flex;align-items:center;gap:14px;padding:12px 0 4px}
@@ -339,7 +346,7 @@ html.fs .try{display:none}
 .ips ::-webkit-scrollbar-thumb{background:transparent;border-radius:99px;border:3px solid transparent;background-clip:padding-box}
 .ips .scrolling::-webkit-scrollbar-thumb{background-color:var(--ipscroll)}
 .th-dark{--ipscroll:rgba(255,255,255,.45)}.th-light{--ipscroll:rgba(0,0,0,.35)}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f1e1d;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f1e1d;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s var(--ease);pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 /* embed: one device of the Today view, sized by the frame that holds it */
 html.embed,html.embed body{background:transparent;overflow:hidden;scrollbar-gutter:auto}
@@ -353,6 +360,7 @@ html.embed .transcript{scrollbar-width:none}
 html.embed .cardonly{width:720px;padding:16px;background:var(--win);color:var(--tx);zoom:var(--fitc)}
 html.embed .cardonly .user{margin:0}
 </style>
+<link rel="stylesheet" href="select.css">
 </head>
 <body>
 <header><div class="wrap sitebar"><a class="mark" href="#redesign">Claude Code question card</a>
@@ -365,7 +373,7 @@ html.embed .cardonly .user{margin:0}
 <p>Claude Code's question card lists every option as text, so I can't see what I'm choosing. I redesigned it so the preview box shows what each option changes.</p></div>
 <div class="ctl">
 <p class="try">Hover or tap the options to change the preview.</p>
-<div class="field"><span>Question set</span><select class="setsel" id="set" aria-label="Question set"></select></div>
+<div class="field"><span>Question set</span><ritz-select class="selectBox setbox"><select class="setsel" id="set" aria-label="Question set"></select></ritz-select></div>
 <div class="field"><span>Layout</span><span class="seg" id="lay"><button data-l="split">Split</button><button data-l="expand">Expand</button><button data-l="side">Side by side</button><button data-l="cards">Cards</button></span></div>
 <div class="field"><span>Device</span><span class="seg" id="dev"><button data-d="desktop">Desktop</button><button data-d="phone">Phone</button></span></div>
 <div class="field"><span>Theme</span><span class="seg" data-theme><button data-t="dark">Dark</button><button data-t="light">Light</button></span></div><button class="sub" id="restart">Restart</button><button class="sub fsbtn" data-fs aria-pressed="false" aria-label="Full screen" title="Full screen"></button>
@@ -375,7 +383,7 @@ html.embed .cardonly .user{margin:0}
 
 <section class="view" id="v-today">
 <div class="cap"><p class="eyebrow">Independent design study · not affiliated with Anthropic · sample content</p><h1>Today, for reference</h1><p>Desktop rebuilt from screenshots of the current app: options left, a plain-text preview box right, a pager, checkboxes for multi-select. iPhone from screenshots of the current app: the card docks over the composer and hides the chat, has no preview at all, and × folds it into the composer.</p></div>
-<div class="ctl"><div class="field"><span>Question set</span><select class="setsel" id="set2" aria-label="Question set"></select></div><div class="field"><span>Theme</span><span class="seg" data-theme><button data-t="dark">Dark</button><button data-t="light">Light</button></span></div><button class="sub" id="restart2">Restart</button><button class="sub fsbtn" data-fs aria-pressed="false" aria-label="Full screen" title="Full screen"></button></div>
+<div class="ctl"><div class="field"><span>Question set</span><ritz-select class="selectBox setbox"><select class="setsel" id="set2" aria-label="Question set"></select></ritz-select></div><div class="field"><span>Theme</span><span class="seg" data-theme><button data-t="dark">Dark</button><button data-t="light">Light</button></span></div><button class="sub" id="restart2">Restart</button><button class="sub fsbtn" data-fs aria-pressed="false" aria-label="Full screen" title="Full screen"></button></div>
 <div class="stage" id="todaystage"></div>
 </section>
 </main>
@@ -711,7 +719,7 @@ const settle=(root,key,saved)=>{
  if(same)for(const [sel,[l,t]] of Object.entries(saved)){const e=root.querySelector(sel);if(e){e.scrollLeft=l;e.scrollTop=t}}
  else for(const sel of ['.transcript','.ipchat']){const e=root.querySelector(sel);if(e)e.scrollTop=e.scrollHeight}
  const sp=root.querySelector('.ipcard .strip'),f=sp&&sp.querySelector('figure.f');
- if(f){const left=sp.scrollLeft+f.getBoundingClientRect().left-sp.getBoundingClientRect().left-3;sp.scrollTo({left,behavior:same?'smooth':'auto'})}
+ if(f){const left=sp.scrollLeft+f.getBoundingClientRect().left-sp.getBoundingClientRect().left-3;sp.scrollTo({left,behavior:same&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'})}
 };
 settle.k={};
 function draw(){
@@ -727,7 +735,7 @@ function draw(){
  settle($('#stage'),key,saved);
  const q=S.qs[st.i];
  $('#why').innerHTML=LAYWHY[lay]+`<h2>This question: ${KIND_NAME[q.kind]||q.kn}</h2><ul>${WHY[q.kind]||'<li>'+q.why+'</li>'}</ul>`+COMMON;
- $('#set').value=set;
+ $('#set').value=set;$('#set').closest('ritz-select').sync?.();
  $$('#lay button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lay));
  $$('#dev button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dev));
 }
@@ -784,7 +792,7 @@ function drawToday(){
  $('#todaystage').innerHTML=`<p class="fitnote">Desktop view, scaled to fit this screen. Open the page on a computer to use it.</p><div class="win" style="height:868px"><div class="transcript"><div class="user">${esc(S.user)}</div>${S.ctx}${after}</div>${composer()}</div><div id="todayphone" style="display:contents">${ipscreen(S,true)}</div>`;
  if(!st.sent){wire($('#todaystage .win'),S,false,drawToday);ipwire($('#todayphone'),S,true,drawToday)}
  settle($('#todaystage'),key,saved);
- $('#set2').value=tset;
+ $('#set2').value=tset;$('#set2').closest('ritz-select').sync?.();
 }
 $('#set2').onchange=e=>{tset=e.target.value;st=fresh();drawToday()};
 $('#restart2').onclick=()=>{st=fresh();drawToday()};
@@ -804,5 +812,6 @@ if(EMBED){
 }else{fit();addEventListener('hashchange',route);route()}
 }
 </script>
+<script src="select.js"></script>
 </body>
 </html>

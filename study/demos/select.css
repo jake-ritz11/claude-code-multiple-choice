@@ -1,0 +1,66 @@
+/* From Ritz Interface Studies (select.css), trimmed to the plain dropdown. */
+/* Only the background moves. Opacity on the shared parent keeps the
+   artwork and the text in sync, even when the transition reverses. */
+.menuSurface{
+ margin:0;border:0;background:transparent;color:var(--ink);overflow:visible;
+ isolation:isolate;opacity:0;pointer-events:none;
+ transition:opacity 75ms ease-out
+}
+.menuSurface::before{
+ content:"";position:absolute;inset:0;z-index:-1;
+ border-radius:clamp(9px, var(--radius), 14px);background:var(--paper);box-shadow:var(--shadow);
+ border:1px solid color-mix(in srgb,var(--line) 72%,transparent);
+ transform-origin:var(--originX,0%) var(--originY,0%);
+ transform:scale(var(--menu-scale,.955));
+ transition:transform 100ms var(--ease)
+}
+.menuSurface:not([inert]){
+ opacity:1;pointer-events:auto;transition:opacity 95ms var(--ease)
+}
+.menuSurface:not([inert])::before{
+ transform:scale(1);transition-duration:var(--menu-speed,min(var(--dur),155ms))
+}
+.menuSurface[data-replaced],.menuSurface[data-switch]:not([inert]){transition:none}
+.menuSurface[data-replaced]::before{transition:none}
+.menuSurface[data-switch]:not([inert])::before{transition-duration:100ms}
+.pickTrigger,.pickOption{
+ display:flex;align-items:center;justify-content:flex-start;text-align:start;
+ color:var(--ink);font-size:14px;font-weight:400;line-height:1.4;gap:9px;
+ cursor:pointer;user-select:none
+}
+.pickTrigger{
+ width:100%;min-height:40px;padding:7px 10px 7px 11px;border:1px solid var(--line);
+ background:var(--paper);border-radius:8px;transition:border-color 120ms,background 120ms
+}
+.pickTrigger:active{transform:none;background:var(--muted)}
+.pickTrigger>svg{margin-left:auto;color:var(--sub)}
+.pickTrigger>svg{transition:transform 140ms var(--ease)}
+.pickTrigger[aria-expanded=true]>svg{transform:rotate(180deg)}
+.selectBox .pickTrigger:is(:focus-visible,[aria-expanded=true]){
+ outline:2px solid var(--field-focus,color-mix(in srgb,var(--sub) 86%,var(--paper)));outline-offset:-1px
+}
+.pickText{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pickMenu{position:fixed;inset:auto;left:0;padding:1px;min-width:0;max-width:none;font:inherit}
+.pickScroll{
+ display:block;position:relative;padding:5px;max-height:inherit;overflow:auto;
+ overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y
+}
+.pickOption{min-height:36px;padding:6px 9px;border-radius:8px}
+.pickOption[data-active]{background:var(--muted)}
+.pickOption:active{background:var(--line)}
+.pickOption>svg{margin-left:auto;stroke-width:2}
+.pickOption[aria-selected=false]>svg{visibility:hidden}
+@media(hover:hover){
+ .pickTrigger:hover{border-color:color-mix(in srgb,var(--sub) 50%,var(--line))}
+}
+@media(max-width:700px),(pointer:coarse){
+ .pickOption,.pickTrigger{min-height:44px;font-size:16px}
+}
+@media(forced-colors:active){
+ .menuSurface::before{background:Canvas;border:1px solid CanvasText}
+ .pickOption[data-active]{outline:2px solid Highlight;outline-offset:-2px}
+ .selectBox .pickTrigger:is(:focus-visible,[aria-expanded=true]){outline-color:Highlight}
+}
+@media(prefers-reduced-motion:reduce){
+ .menuSurface,.menuSurface::before,.pickTrigger>svg{transition:none}
+}

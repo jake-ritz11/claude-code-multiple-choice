@@ -26,6 +26,7 @@ const css = `
 @keyframes vxfade{0%,15%{opacity:0}35%,85%{opacity:1}100%{opacity:0}}
 @keyframes vxpop{0%,15%{transform:scale(.6);opacity:0}30%{transform:scale(1.06);opacity:1}38%,85%{transform:none;opacity:1}100%{transform:scale(.6);opacity:0}}
 .vx .sk{height:9px;border-radius:5px;background:linear-gradient(90deg,#e9e5da 0,#f4f1ea 50%,#e9e5da 100%) 0 0/160px 100%;animation:vxshim 1.2s linear infinite}
+@media(prefers-reduced-motion:reduce){.vx,.vx *{animation:none!important}}
 `;
 document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
 
